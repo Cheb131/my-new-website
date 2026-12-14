@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Thư Viện Bài Đánh - Tam Quốc Sát</title>
+    <meta name="description" content="Tra cứu thuộc tính, điểm số, chất của 52 lá bài Tam Quốc Sát, hỗ trợ Nhạc Phú và Võ Hữu.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Thư Viện Bài Đánh - Tam Quốc Sát">
+    <meta property="og:description" content="Ma trận 52 lá bài Tam Quốc Sát trực quan, lọc theo Trang bị, Công cụ, Cơ bản và Ấn ký.">
+    <meta property="og:type" content="website">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -43,6 +48,10 @@
                 🎲 Reroll Phú đã chọn (0)
             </button>
 
+            <button id="toggleCardImageBtn" onclick="toggleCardImageMode()" class="filter-btn" style="background: #14532d; color: #4ade80; border-color: #4ade80; padding: 6px 12px; font-weight: bold; margin: 0; border-radius: 4px;">
+                🖼️ Đổi ảnh lá bài: TẮT
+            </button>
+
             <button onclick="clearAllMarkers()" class="filter-btn" style="background: #ff4444; color: white; border-color: #ff4444; padding: 6px 12px; font-weight: bold; margin: 0; border-radius: 4px;">
                 🗑️ Xóa tất cả
             </button>
@@ -73,6 +82,7 @@
         </div>
     </div>
 
+    <input type="file" id="cardAvatarInput" accept="image/*" style="display: none;">
     <script src="deckScript.js"></script>
 </body>
 </html>

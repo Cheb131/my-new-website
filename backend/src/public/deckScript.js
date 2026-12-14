@@ -1,3 +1,61 @@
+let isCardImageMode = false;
+let customCardImages = {};
+let pendingCardUploadKey = null;
+
+function toggleCardImageMode() {
+    isCardImageMode = !isCardImageMode;
+    const btn = document.getElementById('toggleCardImageBtn');
+    if (btn) {
+        if (isCardImageMode) {
+            btn.innerText = "🖼️ Đổi ảnh lá bài: BẬT";
+            btn.style.background = "#16a34a";
+            btn.style.color = "#ffffff";
+            btn.style.boxShadow = "0 0 10px #4ade80";
+        } else {
+            btn.innerText = "🖼️ Đổi ảnh lá bài: TẮT";
+            btn.style.background = "#14532d";
+            btn.style.color = "#4ade80";
+            btn.style.boxShadow = "none";
+        }
+    }
+}
+
+function openCardImagePicker(cardKey) {
+    pendingCardUploadKey = cardKey;
+    const input = document.getElementById('cardAvatarInput');
+    if (input) {
+        input.value = '';
+        input.click();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('cardAvatarInput');
+    if (input) {
+        input.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !pendingCardUploadKey) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('targetType', 'card');
+            formData.append('targetId', pendingCardUploadKey);
+
+            try {
+                const res = await fetch('/api/upload-image', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload thất bại');
+                customCardImages[pendingCardUploadKey] = data.imageUrl;
+                renderMatrix();
+            } catch (err) {
+                alert('⚠️ Lỗi tải ảnh lá bài: ' + err.message);
+            } finally {
+                pendingCardUploadKey = null;
+            }
+        });
+    }
+});
+
 let fullPokerData = [];
 let currentFilter = 'all';
 
@@ -9,8 +67,15 @@ async function loadPokerMatrix() {
     const tbody = document.getElementById('matrixBody');
     if (!tbody) return;
     try {
-        const response = await fetch('/api/poker-matrix');
+        const [response, imgRes] = await Promise.all([
+            fetch('/api/poker-matrix'),
+            fetch('/api/images').catch(() => null)
+        ]);
         fullPokerData = await response.json();
+        if (imgRes && imgRes.ok) {
+            const imgData = await imgRes.json();
+            customCardImages = imgData.cards || {};
+        }
         
         const savedSuMarkers = localStorage.getItem('tuMaSuMarkers');
         if (savedSuMarkers) {
@@ -257,7 +322,20 @@ function renderMatrix() {
                         }
 
                         cardDiv.style.cursor = "pointer";
-                        cardDiv.onclick = () => toggleCardMarker(cardKey);
+                        if (customCardImages[cardKey]) {
+                            const thumb = document.createElement('img');
+                            thumb.src = customCardImages[cardKey];
+                            thumb.alt = card.name;
+                            thumb.className = 'card-thumb';
+                            cardDiv.prepend(thumb);
+                        }
+                        cardDiv.onclick = () => {
+                            if (isCardImageMode) {
+                                openCardImagePicker(cardKey);
+                            } else {
+                                toggleCardMarker(cardKey);
+                            }
+                        };
                         cardWrapper.appendChild(cardDiv);
                     }
                 });

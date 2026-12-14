@@ -196,10 +196,70 @@ function deleteSkill(btnElement) {
     if (selectedList.children.length === 0) selectedList.innerHTML = '<div class="empty-msg">Chưa có kỹ năng nào được chọn. Hãy nhấn vào ô phía trên.</div>';
 }
 
+let customGeneralImages = {};
+let pendingGeneralUploadId = null;
+
+function openGeneralImagePicker(generalId) {
+    pendingGeneralUploadId = generalId;
+    const input = document.getElementById('generalAvatarInput');
+    if (input) {
+        input.value = '';
+        input.click();
+    }
+}
+
+async function removeGeneralImage(generalId) {
+    try {
+        const res = await fetch(`/api/images/general/${encodeURIComponent(generalId)}`, { method: 'DELETE' });
+        if (res.ok) {
+            delete customGeneralImages[generalId];
+            loadGenerals();
+        }
+    } catch (err) {
+        alert('Không thể xóa ảnh!');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('generalAvatarInput');
+    if (input) {
+        input.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !pendingGeneralUploadId) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('targetType', 'general');
+            formData.append('targetId', pendingGeneralUploadId);
+
+            try {
+                const res = await fetch('/api/upload-image', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload thất bại');
+                customGeneralImages[pendingGeneralUploadId] = data.imageUrl;
+                loadGenerals();
+            } catch (err) {
+                alert('⚠️ Lỗi tải ảnh: ' + err.message);
+            } finally {
+                pendingGeneralUploadId = null;
+            }
+        });
+    }
+});
+
 async function loadGenerals() {
     const resultDiv = document.getElementById('result');
     try {
-        const response = await fetch('/api/generals'); const generals = await response.json();
+        const [genRes, imgRes] = await Promise.all([
+            fetch('/api/generals'),
+            fetch('/api/images').catch(() => null)
+        ]);
+        const generals = await genRes.json();
+        if (imgRes && imgRes.ok) {
+            const imgData = await imgRes.json();
+            customGeneralImages = imgData.generals || {};
+        }
+
         resultDiv.innerHTML = '';
         generals.forEach((gen, index) => {
             const card = document.createElement('div'); card.className = 'card';
@@ -224,7 +284,24 @@ async function loadGenerals() {
                 skillBox.innerHTML = `<span class="skill-name">【${s.name}】</span>`;
                 wrapper.appendChild(skillBox);
             });
-            card.innerHTML = `<span class="kingdom">${gen.kingdom}</span><h2>${gen.name}</h2><span class="title-tag">Danh hiệu: ${gen.title}</span>`;
+
+            const avatarUrl = customGeneralImages[gen.id];
+            const avatarHtml = avatarUrl
+                ? `<div class="general-avatar-wrap">
+                     <img src="${avatarUrl}" alt="${gen.name}" class="general-avatar">
+                     <div class="avatar-actions">
+                       <button type="button" class="upload-avatar-btn" onclick="openGeneralImagePicker('${gen.id}')">📷 Đổi ảnh</button>
+                       <button type="button" class="remove-avatar-btn" title="Xóa ảnh" onclick="removeGeneralImage('${gen.id}')">✖</button>
+                     </div>
+                   </div>`
+                : `<div class="general-avatar-wrap">
+                     <div class="general-avatar placeholder">${gen.name.charAt(0)}</div>
+                     <div class="avatar-actions">
+                       <button type="button" class="upload-avatar-btn" onclick="openGeneralImagePicker('${gen.id}')">📷 Thêm ảnh</button>
+                     </div>
+                   </div>`;
+
+            card.innerHTML = `${avatarHtml}<span class="kingdom">${gen.kingdom}</span><h2>${gen.name}</h2><span class="title-tag">Danh hiệu: ${gen.title}</span>`;
             card.appendChild(wrapper); resultDiv.appendChild(card);
         });
     } catch (error) { resultDiv.innerHTML = '<p style="color: #ff4444;">⚠️ Lỗi kết nối!</p>'; }
