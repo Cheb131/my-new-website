@@ -456,3 +456,11 @@ h1 {
     margin-right: 6px;
     border: 1px solid #ffcc00;
 }
+.skill-desc {
+    font-size: 11px;
+    color: #d6ccc2;
+    margin-top: 4px;
+    line-height: 1.4;
+    text-align: left;
+    white-space: pre-line;
+}

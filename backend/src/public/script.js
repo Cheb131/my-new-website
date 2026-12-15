@@ -281,7 +281,8 @@ async function loadGenerals() {
                 else if (s.name === "Nhạc Phú") skillBox.setAttribute('onclick', `window.location.href='/deck'`);
                 
                 skillBox.className = 'skill-box clickable-donthe';
-                skillBox.innerHTML = `<span class="skill-name">【${s.name}】</span>`;
+                const descHtml = s.desc ? `<div class="skill-desc">${s.desc}</div>` : '';
+                skillBox.innerHTML = `<span class="skill-name">【${s.name}】</span>${descHtml}`;    
                 wrapper.appendChild(skillBox);
             });
 
