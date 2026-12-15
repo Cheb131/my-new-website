@@ -1,8 +1,60 @@
+let isAdmin = false;
 let isCardImageMode = false;
 let customCardImages = {};
 let pendingCardUploadKey = null;
 
+async function checkAdminStatus() {
+    const token = localStorage.getItem('adminToken') || '';
+    try {
+        const res = await fetch('/api/admin/status', {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        isAdmin = Boolean(data.isAdmin);
+    } catch {
+        isAdmin = false;
+    }
+
+    if (!isAdmin) isCardImageMode = false;
+
+    const authBtn = document.getElementById('adminAuthBtn');
+    if (authBtn) {
+        authBtn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
+    }
+
+    const imgModeBtn = document.getElementById('toggleCardImageBtn');
+    if (imgModeBtn) {
+        imgModeBtn.style.display = isAdmin ? 'inline-block' : 'none';
+    }
+}
+
+async function handleAdminAuth() {
+    if (isAdmin) {
+        localStorage.removeItem('adminToken');
+        await checkAdminStatus();
+        renderMatrix();
+        return;
+    }
+    const password = prompt('Nhập mật khẩu Admin:');
+    if (!password) return;
+    try {
+        const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'Sai mật khẩu!');
+        localStorage.setItem('adminToken', data.token);
+        await checkAdminStatus();
+        renderMatrix();
+    } catch {
+        alert('Lỗi kết nối khi đăng nhập!');
+    }
+}
+
 function toggleCardImageMode() {
+    if (!isAdmin) return;
     isCardImageMode = !isCardImageMode;
     const btn = document.getElementById('toggleCardImageBtn');
     if (btn) {
@@ -21,6 +73,7 @@ function toggleCardImageMode() {
 }
 
 function openCardImagePicker(cardKey) {
+    if (!isAdmin) return;
     pendingCardUploadKey = cardKey;
     const input = document.getElementById('cardAvatarInput');
     if (input) {
@@ -42,7 +95,13 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('targetId', pendingCardUploadKey);
 
             try {
-                const res = await fetch('/api/upload-image', { method: 'POST', body: formData });
+                const res = await fetch('/api/upload-image', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+                    },
+                    body: formData
+                });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Upload thất bại');
                 customCardImages[pendingCardUploadKey] = data.imageUrl;
@@ -64,6 +123,7 @@ let selectedPhuKeys = new Set();
 let cardMarkers = JSON.parse(localStorage.getItem('gameCardMarkers')) || {};
 
 async function loadPokerMatrix() {
+    await checkAdminStatus();
     const tbody = document.getElementById('matrixBody');
     if (!tbody) return;
     try {
@@ -76,7 +136,7 @@ async function loadPokerMatrix() {
             const imgData = await imgRes.json();
             customCardImages = imgData.cards || {};
         }
-        
+
         const savedSuMarkers = localStorage.getItem('tuMaSuMarkers');
         if (savedSuMarkers) {
             cardMarkers = Object.assign({}, cardMarkers, JSON.parse(savedSuMarkers));
@@ -86,9 +146,9 @@ async function loadPokerMatrix() {
 
         updateMarkerFilterTab();
         updateRerollBtn();
-        renderMatrix(); 
-    } catch (err) { 
-        console.error("Lỗi nạp ma trận bài:", err); 
+        renderMatrix();
+    } catch (err) {
+        console.error("Lỗi nạp ma trận bài:", err);
     }
 }
 

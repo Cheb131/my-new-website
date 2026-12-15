@@ -4,6 +4,7 @@ const fs = require('fs');
 const multer = require('multer');
 const { Pool } = require('pg');
 const cloudinary = require('cloudinary').v2;
+const crypto = require('crypto');
 require('dotenv').config();
 
 // Nhập mảng kỹ năng và bộ bài Tây
@@ -232,7 +233,46 @@ app.get('/api/images', async (req, res) => {
   res.json(images);
 });
 
-app.post('/api/upload-image', upload.single('image'), async (req, res) => {
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+
+function createAdminToken() {
+  const exp = Date.now() + 7 * 24 * 60 * 60 * 1000; // Hạn 7 ngày
+  const sig = crypto.createHmac('sha256', ADMIN_PASSWORD).update(String(exp)).digest('hex');
+  return `${exp}.${sig}`;
+}
+
+function isValidAdminToken(token) {
+  if (!token || !token.includes('.')) return false;
+  const [exp, sig] = token.split('.');
+  if (Date.now() > Number(exp)) return false;
+  const expected = crypto.createHmac('sha256', ADMIN_PASSWORD).update(String(exp)).digest('hex');
+  return sig === expected;
+}
+
+function requireAdmin(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  if (!isValidAdminToken(token)) {
+    return res.status(401).json({ error: 'Chỉ Admin mới có quyền chỉnh sửa hình ảnh!' });
+  }
+  next();
+}
+
+app.post('/api/admin/login', (req, res) => {
+  const { password } = req.body || {};
+  if (!password || password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Sai mật khẩu Admin!' });
+  }
+  res.json({ success: true, token: createAdminToken() });
+});
+
+app.get('/api/admin/status', (req, res) => {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  res.json({ isAdmin: isValidAdminToken(token) });
+});
+
+app.post('/api/upload-image',requireAdmin ,upload.single('image'), async (req, res) => {
   try {
     const { targetType, targetId } = req.body;
     if (!req.file) {
@@ -265,7 +305,7 @@ app.post('/api/upload-image', upload.single('image'), async (req, res) => {
   }
 });
 
-app.delete('/api/images/:targetType/:targetId', async (req, res) => {
+app.delete('/api/images/:targetType/:targetId',requireAdmin ,async (req, res) => {
   try {
     const { targetType, targetId } = req.params;
     if (!['general', 'card'].includes(targetType) || !targetId) {

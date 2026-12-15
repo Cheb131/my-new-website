@@ -4,6 +4,7 @@ let currentSkillName = "";
 let binhTaiPool = null; 
 let temporaryCauseName = ""; 
 
+let isAdmin = false;
 async function initBinhTaiPool() {
     if (!binhTaiPool) {
         try {
@@ -13,6 +14,40 @@ async function initBinhTaiPool() {
             console.error("Không thể nạp kho bài Bình Tài:", err);
         }
     }
+}
+
+// Check co phai admin ko
+async function checkAdminStatus() {
+    const token = localStorage.getItem('adminToken') || '';
+    try {
+        const res = await fetch('/api/admin/status', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        isAdmin = Boolean(data.isAdmin);
+    } catch { isAdmin = false; }
+    const btn = document.getElementById('adminAuthBtn');
+    if (btn) btn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
+}
+
+async function handleAdminAuth() {
+    if (isAdmin) {
+        localStorage.removeItem('adminToken');
+        isAdmin = false;
+        await checkAdminStatus();
+        loadGenerals();
+        return;
+    }
+    const password = prompt('Nhập mật khẩu Admin:');
+    if (!password) return;
+    const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || 'Sai mật khẩu!');
+    localStorage.setItem('adminToken', data.token);
+    await checkAdminStatus();
+    loadGenerals();
 }
 
 // HÀM 1: Cơ chế Rút 3 chọn 1 (Cập nhật hiển thị desc nếu có)
@@ -248,6 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function loadGenerals() {
+    await checkAdminStatus();
     const resultDiv = document.getElementById('result');
     try {
         const [genRes, imgRes] = await Promise.all([
@@ -264,9 +300,9 @@ async function loadGenerals() {
         generals.forEach((gen, index) => {
             const card = document.createElement('div'); card.className = 'card';
             const baseColor = gen.bg_color || '#4a3525';
-            card.style.setProperty('--theme-color', baseColor); card.style.zIndex = generals.length - index; 
+            card.style.setProperty('--theme-color', baseColor); card.style.zIndex = generals.length - index;
             const wrapper = document.createElement('div'); wrapper.className = 'skills-wrapper';
-            
+
             gen.skillPool.forEach(s => {
                 const skillBox = document.createElement('div');
                 if (s.name === "Độn Thế") skillBox.setAttribute('onclick', `trigger3pick1(this, '${s.name}', '/api/random-three-skills')`);
@@ -279,27 +315,33 @@ async function loadGenerals() {
                 else if (s.name === "Thiên Thư") skillBox.setAttribute('onclick', `triggerThienThuCauses(this, '${s.name}')`);
                 else if (s.name === "Khắc Danh") skillBox.setAttribute('onclick', `trigger1pick1(this, '${s.name}', '/api/random-khacdanh-skill')`);
                 else if (s.name === "Nhạc Phú") skillBox.setAttribute('onclick', `window.location.href='/deck'`);
-                
+
                 skillBox.className = 'skill-box clickable-donthe';
                 const descHtml = s.desc ? `<div class="skill-desc">${s.desc}</div>` : '';
-                skillBox.innerHTML = `<span class="skill-name">【${s.name}】</span>${descHtml}`;    
+                skillBox.innerHTML = `<span class="skill-name">【${s.name}】</span>${descHtml}`;
                 wrapper.appendChild(skillBox);
             });
 
             const avatarUrl = customGeneralImages[gen.id];
+            const actionsHtml = isAdmin
+                ? (avatarUrl
+                    ? `<div class="avatar-actions">
+                         <button type="button" class="upload-avatar-btn" onclick="openGeneralImagePicker('${gen.id}')">📷 Đổi ảnh</button>
+                         <button type="button" class="remove-avatar-btn" title="Xóa ảnh" onclick="removeGeneralImage('${gen.id}')">✖</button>
+                       </div>`
+                    : `<div class="avatar-actions">
+                         <button type="button" class="upload-avatar-btn" onclick="openGeneralImagePicker('${gen.id}')">📷 Thêm ảnh</button>
+                       </div>`)
+                : '';
+
             const avatarHtml = avatarUrl
                 ? `<div class="general-avatar-wrap">
                      <img src="${avatarUrl}" alt="${gen.name}" class="general-avatar">
-                     <div class="avatar-actions">
-                       <button type="button" class="upload-avatar-btn" onclick="openGeneralImagePicker('${gen.id}')">📷 Đổi ảnh</button>
-                       <button type="button" class="remove-avatar-btn" title="Xóa ảnh" onclick="removeGeneralImage('${gen.id}')">✖</button>
-                     </div>
+                     ${actionsHtml}
                    </div>`
                 : `<div class="general-avatar-wrap">
                      <div class="general-avatar placeholder">${gen.name.charAt(0)}</div>
-                     <div class="avatar-actions">
-                       <button type="button" class="upload-avatar-btn" onclick="openGeneralImagePicker('${gen.id}')">📷 Thêm ảnh</button>
-                     </div>
+                     ${actionsHtml}
                    </div>`;
 
             card.innerHTML = `${avatarHtml}<span class="kingdom">${gen.kingdom}</span><h2>${gen.name}</h2><span class="title-tag">Danh hiệu: ${gen.title}</span>`;
