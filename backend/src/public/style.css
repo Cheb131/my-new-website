@@ -617,3 +617,74 @@ h1 {
     color: #000 !important;
     font-weight: bold;
 }
+
+/* ==========================================
+   TRANG CHI TIẾT TƯỚNG (/tuong/:id)
+   ========================================== */
+.general-name-link {
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.general-name-link:hover {
+    color: #ffcc00;
+    text-decoration: underline;
+}
+
+.detail-card {
+    width: 100%;
+    background: linear-gradient(135deg, #141414 60%, var(--theme-color) 260%);
+    border: 2px solid var(--theme-color, #4a3525);
+    border-left: 6px solid var(--theme-color, #4a3525);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: left;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.detail-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffcc00;
+    box-shadow: 0 0 14px rgba(255, 204, 0, 0.35);
+    background: #161211;
+    flex-shrink: 0;
+}
+
+.detail-avatar.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: bold;
+    color: #ffcc00;
+    background: radial-gradient(circle, #2a201b, #161211);
+}
+
+.detail-related {
+    width: 100%;
+    margin-top: 22px;
+    text-align: left;
+}
+
+.detail-related h3 {
+    color: #ffcc00;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.related-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

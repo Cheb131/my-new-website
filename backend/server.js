@@ -196,9 +196,37 @@ app.get('/robots.txt', (req, res) => {
   res.send(`User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 });
 
-app.get('/sitemap.xml', (req, res) => {
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+app.get('/sitemap.xml', async (req, res) => {
   const baseUrl = `${req.protocol}://${req.get('host')}`;
   const today = new Date().toISOString().split('T')[0];
+
+  let generals = rollGenerals;
+  if (pool) {
+    try {
+      await ensureGeneralsTable();
+      const result = await pool.query('SELECT id FROM generals ORDER BY sort_order ASC, name ASC');
+      generals = result.rows;
+    } catch (err) {
+      console.error('Lỗi tạo sitemap từ DB:', err.message);
+    }
+  }
+
+  const generalUrls = generals.map(g => `  <url>
+    <loc>${baseUrl}/tuong/${encodeURIComponent(g.id)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>`).join('\n');
+
   res.type('application/xml');
   res.send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -214,6 +242,7 @@ app.get('/sitemap.xml', (req, res) => {
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+${generalUrls}
 </urlset>`);
 });
 
@@ -226,6 +255,104 @@ app.get('/', (req, res) => {
 
 app.get('/deck', (req, res) => {
   res.sendFile(path.join(publicPath, 'deck.html'));
+});
+
+app.get('/tuong/:id', async (req, res) => {
+  try {
+    const targetId = req.params.id;
+    let generals = rollGenerals;
+
+    if (pool) {
+      try {
+        await ensureGeneralsTable();
+        const result = await pool.query('SELECT * FROM generals ORDER BY sort_order ASC, name ASC');
+        generals = result.rows.map(mapGeneralRow);
+      } catch (err) {
+        console.error('Lỗi tải tướng cho trang chi tiết:', err.message);
+      }
+    }
+
+    const gen = generals.find(g => g.id === targetId);
+    if (!gen) {
+      return res.status(404).send(`<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Không tìm thấy tướng</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="container"><h1>⚠️ Không tìm thấy tướng</h1><p style="margin-bottom:20px;">Tướng này có thể đã bị xóa hoặc đổi mã ID.</p><a href="/" class="filter-btn active" style="text-decoration:none;">⬅ Quay về Wiki</a></div></body>
+</html>`);
+    }
+
+    const images = await getAllCustomImages();
+    const avatarUrl = images.generals && images.generals[gen.id];
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const pageUrl = `${baseUrl}/tuong/${encodeURIComponent(gen.id)}`;
+    const skillNames = (gen.skillPool || []).map(s => s.name).join(', ');
+    const metaDesc = `${gen.name} (${gen.kingdom}) — Danh hiệu: ${gen.title || 'Chưa cập nhật'}. Kỹ năng: ${skillNames || 'Đang cập nhật'}. Xem chi tiết trên Wiki Tam Quốc Sát.`;
+
+    const skillsHtml = (gen.skillPool || []).map(s => `
+      <div class="skill-box" style="margin-bottom: 10px;">
+        <span class="skill-name">【${escapeHtml(s.name)}】</span>
+        ${s.desc ? `<div class="skill-desc">${escapeHtml(s.desc)}</div>` : '<div class="skill-desc">Chưa có mô tả chi tiết.</div>'}
+      </div>
+    `).join('') || '<p class="empty-msg">Chưa có kỹ năng nào.</p>';
+
+    const related = generals.filter(g => g.kingdom === gen.kingdom && g.id !== gen.id).slice(0, 6);
+    const relatedHtml = related.length > 0
+      ? `<div class="detail-related">
+           <h3>Tướng cùng thế lực ${escapeHtml(gen.kingdom)}</h3>
+           <div class="related-links">
+             ${related.map(r => `<a href="/tuong/${encodeURIComponent(r.id)}" class="filter-btn" style="text-decoration:none;">${escapeHtml(r.name)}</a>`).join('')}
+           </div>
+         </div>`
+      : '';
+
+    const avatarBlock = avatarUrl
+      ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(gen.name)}" class="detail-avatar">`
+      : `<div class="detail-avatar placeholder">${escapeHtml(gen.name.charAt(0))}</div>`;
+
+    res.send(`<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(gen.name)} – Kỹ năng & Thông tin | Wiki Tam Quốc Sát</title>
+  <meta name="description" content="${escapeHtml(metaDesc)}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="${escapeHtml(pageUrl)}">
+  <meta property="og:title" content="${escapeHtml(gen.name)} – Wiki Tam Quốc Sát">
+  <meta property="og:description" content="${escapeHtml(metaDesc)}">
+  <meta property="og:type" content="article">
+  ${avatarUrl ? `<meta property="og:image" content="${escapeHtml(avatarUrl)}">` : ''}
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container" style="max-width: 720px;">
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;">
+      <a href="/" class="filter-btn" style="text-decoration:none;">⬅ Danh sách tướng</a>
+      <a href="/deck" class="filter-btn" style="text-decoration:none; border-color:#ffcc00; color:#ffcc00;">📚 Thư viện bài đánh</a>
+    </div>
+
+    <article class="detail-card" style="--theme-color: ${escapeHtml(gen.bg_color || '#4a3525')};">
+      <div class="detail-header">
+        ${avatarBlock}
+        <div>
+          <span class="kingdom" style="position:static; display:inline-block; margin-bottom:6px;">${escapeHtml(gen.kingdom)}</span>
+          <h1 style="margin:0; text-align:left; font-size:1.5rem;">${escapeHtml(gen.name)}</h1>
+          <div class="title-tag" style="margin-top:4px;">Danh hiệu: ${escapeHtml(gen.title || 'Chưa cập nhật')}</div>
+        </div>
+      </div>
+
+      <h2 style="color:#ffcc00; font-size:1.05rem; margin:18px 0 10px;">📜 Bộ kỹ năng</h2>
+      ${skillsHtml}
+    </article>
+
+    ${relatedHtml}
+  </div>
+</body>
+</html>`);
+  } catch (err) {
+    console.error('Lỗi render trang chi tiết tướng:', err);
+    res.status(500).send('Lỗi máy chủ khi tải trang chi tiết tướng.');
+  }
 });
 
 app.get('/api/images', async (req, res) => {

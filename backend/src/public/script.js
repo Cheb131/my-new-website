@@ -406,7 +406,7 @@ function renderGenerals(generals) {
                </div>`
             : '';
 
-        card.innerHTML = `${avatarHtml}<span class="kingdom">${gen.kingdom}</span><h2>${gen.name}</h2><span class="title-tag">Danh hiệu: ${gen.title}</span>${manageBtnsHtml}`;
+        card.innerHTML = `${avatarHtml}<span class="kingdom">${gen.kingdom}</span><h2><a href="/tuong/${encodeURIComponent(gen.id)}" class="general-name-link">${gen.name}</a></h2><span class="title-tag">Danh hiệu: ${gen.title}</span>${manageBtnsHtml}`;
         card.appendChild(wrapper); resultDiv.appendChild(card);
     });
 }
