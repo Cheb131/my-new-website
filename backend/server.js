@@ -238,14 +238,14 @@ app.get('/sitemap.xml', async (req, res) => {
   </url>
   <url>
     <loc>${baseUrl}/deck</loc>
-      <url>
-      <loc>${baseUrl}/luat-choi</loc>
-      <lastmod>${today}</lastmod>
-      <changefreq>monthly</changefreq>
-      <priority>0.8</priority>
-      </url>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/rule</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 ${generalUrls}
