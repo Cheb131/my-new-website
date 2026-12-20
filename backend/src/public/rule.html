@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Luật Chơi & Thuật Ngữ Cơ Bản | Wiki Tam Quốc Sát</title>
+    <meta name="description" content="Cẩm nang luật chơi Tam Quốc Sát cơ bản: các giai đoạn trong lượt, cách tính khoảng cách, tầm đánh và từ điển thuật ngữ dễ nhầm cho người mới.">
+    <meta name="keywords" content="luật chơi Tam Quốc Sát, thuật ngữ Tam Quốc Sát, giai đoạn hành động, mất máu, sát thương, khoảng cách">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Luật Chơi & Thuật Ngữ Cơ Bản | Wiki Tam Quốc Sát">
+    <meta property="og:description" content="Tra cứu nhanh các giai đoạn trong lượt chơi, khoảng cách, tầm đánh và thuật ngữ Tam Quốc Sát.">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="vi_VN">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .rules-section {
+            width: 100%;
+            background: #161211;
+            border: 1px solid #382c26;
+            border-left: 4px solid #ffcc00;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .rules-section h2 {
+            font-size: 1.1rem;
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        .rules-list {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e6dfd5;
+        }
+        .phase-badge {
+            display: inline-block;
+            background: rgba(255, 204, 0, 0.16);
+            border: 1px solid rgba(255, 204, 0, 0.45);
+            color: #ffcc00;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            margin-right: 4px;
+        }
+        .term-card {
+            background: #1e1715;
+            border: 1px solid #3a2e28;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .term-title {
+            color: #38bdf8;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        .term-desc {
+            font-size: 12.5px;
+            color: #d6ccc2;
+            line-height: 1.45;
+        }
+        .nav-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 760px;">
+        <h1>📜 LUẬT CHƠI & THUẬT NGỮ</h1>
+
+        <div class="nav-row">
+            <a href="/" class="filter-btn" style="text-decoration: none;">⬅ Danh sách tướng</a>
+            <a href="/deck" class="filter-btn" style="text-decoration: none; border-color: #ffcc00; color: #ffcc00;">📚 Thư viện bài đánh</a>
+        </div>
+
+        <input
+            type="text"
+            id="ruleSearchInput"
+            class="wiki-search-input"
+            placeholder="🔍 Tìm nhanh thuật ngữ (vd: mất máu, khoảng cách, tỏa định kĩ...)"
+            oninput="filterTerms()"
+            style="margin-bottom: 18px;"
+        >
+
+        <section class="rules-section">
+            <h2>1. Thứ tự 6 giai đoạn trong 1 lượt chơi</h2>
+            <ol class="rules-list">
+                <li><span class="phase-badge">Chuẩn bị</span> Kích hoạt các kỹ năng có thời điểm trong <em>"Giai đoạn chuẩn bị"</em>.</li>
+                <li><span class="phase-badge">Phán xét</span> Mở thẻ trên cùng chồng bài rút làm thẻ phán xét, rồi so sánh kết quả với yêu cầu trên thẻ bài ở khu vực phán xét (như <em>Lạc Bất Tư Thục</em>, <em>Binh Lương Thốn Đoạn</em>, <em>Thiểm Điện</em>) theo thứ tự vào sau lật trước (nếu không có bài trong vùng phán xét thì bỏ qua giai đoạn này).</li>
+                <li><span class="phase-badge">Rút bài</span> Rút 2 thẻ bài từ chồng bài rút.</li>
+                <li><span class="phase-badge">Hành động</span> Sử dụng bài cơ bản, bài công cụ, trang bị và kỹ năng chủ động. Mỗi lượt mặc định chỉ dùng tối đa 1 lá <strong>[Sát]</strong> và <strong>[Tửu]</strong> (trừ khi có vũ khí hoặc kỹ năng cho phép).</li>
+                <li><span class="phase-badge">Bỏ bài</span> Số bài trên tay vượt quá <strong>giới hạn bài trên tay</strong> (mặc định bằng máu hiện tại) thì phải bỏ bớt cho bằng giới hạn đó.</li>
+                <li><span class="phase-badge">Kết thúc</span> Kích hoạt các kỹ năng có thời điểm trong <em>"Giai đoạn kết thúc"</em> rồi chuyển lượt cho người kế tiếp theo.</li>
+            </ol>
+        </section>
+
+        <section class="rules-section">
+            <h2>2. Phạm vi công kích & Cự ly</h2>
+            <ul class="rules-list">
+                <li><strong>Cự li:</strong> Đếm số bước ngắn nhất giữa hai người chơi theo cả hai chiều trên bàn (chỉ tính người còn sống).</li>
+                <li><strong>Ngựa +1:</strong> Khi người khác tính khoảng cách đến bạn, khoảng cách được <strong>+1</strong>.</li>
+                <li><strong>Ngựa -1:</strong> Khi bạn tính khoảng cách đến người khác, khoảng cách được <strong>-1</strong> (tối thiểu là 1).</li>
+                <li><strong>Phạm vi công kích:</strong> Mặc định là <strong>1</strong>. Khi trang bị vũ khí có ghi số Phạm vi công kích (ví dụ 2, 3, 4, 5), tầm đánh của bạn thay bằng số đó. Lưu ý: tầm đánh của bạn phải <strong>lớn hơn hoặc bằng</strong> khoảng cách đến mục tiêu thì mới dùng được <strong>[Sát]</strong> lên mục tiêu đó.</li>
+            </ul>
+        </section>
+
+        <section class="rules-section">
+            <h2>3. Thuật ngữ</h2>
+            <div id="termsContainer">
+                <div class="term-card">
+                    <div class="term-title">Nhận sát thương vs Mất sinh lực</div>
+                    <div class="term-desc"><strong>Nhận sát thương</strong> có nguồn gây sát thương và kích hoạt các kỹ năng sau khi nhận/gây sát thương. <strong>Mất sinh lực</strong> không có nguồn sát thương nên không kích hoạt kỹ năng nhận sát thương.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Sử dụng vs Đánh ra</div>
+                    <div class="term-desc"><strong>Sử dụng</strong> là khi dùng lá bài để phát sinh hiệu quả và chọn mục tiêu (dùng [Sát] tấn công, dùng [Đào] hồi máu, dùng [Tửu]). <strong>Đánh ra</strong> là phản hồi theo yêu cầu của lá bài hoặc kỹ năng (đánh [Thiểm] né [Sát], đánh [Sát] khi bị [Nam Man Nhập Xâm] hoặc [Quyết Đấu]).</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Tỏa định kĩ</div>
+                    <div class="term-desc">Kỹ năng bắt buộc kích hoạt khi thỏa mãn điều kiện, người chơi không được phép từ chối (ví dụ: <em>Ngự Hành</em>, <em>Thiên Thư</em>).</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Hạn định kĩ</div>
+                    <div class="term-desc">Kỹ năng chỉ được phép phát động tối đa 1 lần trong toàn bộ ván đấu.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Giác tỉnh kĩ</div>
+                    <div class="term-desc">Là dạng kỹ năng bắt buộc (giống tỏa định kĩ) nhưng chỉ kích hoạt đúng 1 lần khi thỏa mãn điều kiện.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Chủ công kĩ</div>
+                    <div class="term-desc">Kỹ năng đặc biệt chỉ có hiệu lực khi người chơi cầm tướng đó ở vai trò <strong>Chủ công</strong>.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Chuyển hoán kĩ</div>
+                    <div class="term-desc">Kỹ năng thay đổi hiệu quả dựa trên trạng thái <strong>Dương (1)</strong> và <strong>Âm (2)</strong> bắt đầu trò chơi trạng thái mặc định là <strong>Dương (1)</strong>.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Liên chiêu kĩ</div>
+                    <div class="term-desc">Kỹ năng yêu cầu thực hiện đúng yêu cầu khi sử dụng bài mới có thể phát động.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Sứ mệnh kĩ</div>
+                    <div class="term-desc">Kỹ năng giống với cơ chế của giác tỉnh nhưng có mục thành công hoặc thất bại.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Tông tộc kĩ</div>
+                    <div class="term-desc">Kỹ năng yêu cầu chỉ có thể phát động hiệu quả lên những người cùng tộc.</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Súc lực kĩ</div>
+                    <div class="term-desc">Kỹ năng cần tiêu hao <strong>Súc lực</strong> để phát động hiệu quả.</div>
+                </div>    
+                <div class="term-card">
+                    <div class="term-title">Bỏ bài vs Giao bài vs Đưa vào chồng bài bỏ</div>
+                    <div class="term-desc"><strong>Bỏ bài</strong> là hủy bỏ bài khỏi tay/trang bị của người sở hữu. <strong>Giao bài</strong> là chuyển quyền sở hữu sang người chơi khác. <strong>Đưa vào chồng bài bỏ</strong> không bị xem là hành vi bỏ bài (ví dụ khi [Tử Sĩ] vào chồng bài bỏ).</div>
+                </div>
+                <div class="term-card">
+                    <div class="term-title">Trạng thái hấp hối</div>
+                    <div class="term-desc">Xảy ra khi sinh lực giảm xuống <strong>0 hoặc nhỏ hơn</strong>. Mọi người có thể lần lượt dùng [Đào] cứu (người đang hấp hối còn có thể tự dùng [Tửu] để hồi 1 máu). Nếu máu vẫn nhỏ hơn hoặc bằng 0 sau khi hỏi hết vòng, người đó tử vong.</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function filterTerms() {
+            const keyword = document.getElementById('ruleSearchInput').value.trim().toLowerCase();
+            const cards = document.querySelectorAll('#termsContainer .term-card');
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = (!keyword || text.includes(keyword)) ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
