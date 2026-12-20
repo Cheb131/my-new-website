@@ -251,7 +251,6 @@ app.get('/sitemap.xml', async (req, res) => {
 ${generalUrls}
 </urlset>`);
 });
-
 // ==========================================
 // ROUTES CHÍNH & PHÂN QUYỀN ADMIN
 // ==========================================
