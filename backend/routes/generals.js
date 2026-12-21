@@ -36,7 +36,6 @@ async function ensureGeneralsTable() {
     );
   `);
 
-  // Bổ sung cột version và faq nếu bảng cũ chưa có
   await pool.query(`ALTER TABLE generals ADD COLUMN IF NOT EXISTS version VARCHAR(100) DEFAULT '';`);
   await pool.query(`ALTER TABLE generals ADD COLUMN IF NOT EXISTS faq JSONB NOT NULL DEFAULT '[]'::jsonb;`);
 
@@ -83,7 +82,7 @@ router.get('/tuong/phien-ban', (req, res) => {
   res.sendFile(path.join(publicPath, 'versions.html'));
 });
 
-// Trang chi tiết từng tướng (SSR SEO + dark-gold đồng bộ + bảng Q&A)
+// Trang chi tiết từng tướng (SSR SEO + dark-gold + CRUD kỹ năng + bảng Q&A)
 router.get('/tuong/:id', async (req, res) => {
   const targetId = req.params.id;
   try {
@@ -121,15 +120,24 @@ router.get('/tuong/:id', async (req, res) => {
     const related = allGenerals.filter(g => g.kingdom === general.kingdom && g.id !== general.id).slice(0, 6);
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const pageUrl = `${baseUrl}/tuong/${encodeURIComponent(general.id)}`;
-    const descText = general.skillPool.map(s => `${s.name}: ${(s.desc || '').replace(/\s+/g, ' ')}`).join(' | ').slice(0, 160);
+    const skillList = Array.isArray(general.skillPool) ? general.skillPool : [];
+    const descText = skillList.map(s => `${s.name}: ${(s.desc || '').replace(/\s+/g, ' ')}`).join(' | ').slice(0, 160);
     const faqList = Array.isArray(general.faq) ? general.faq : [];
 
-    const skillsHtml = (general.skillPool || []).map(s => `
-      <div class="gd-skill-card">
-        <h3>${escapeHtml(s.name)}</h3>
-        <p>${escapeHtml(s.desc || 'Chưa có mô tả kỹ năng.')}</p>
-      </div>
-    `).join('');
+    const skillsHtml = skillList.length
+      ? skillList.map((s, idx) => `
+          <div class="gd-skill-card">
+            <div class="gd-skill-head">
+              <h3>${escapeHtml(s.name)}</h3>
+              <div class="gd-skill-actions admin-only-flex" style="display:none;">
+                <button type="button" class="qa-btn" onclick="openEditSkill(${idx})">Sửa</button>
+                <button type="button" class="qa-btn qa-btn-del" onclick="deleteSkill(${idx})">Xóa</button>
+              </div>
+            </div>
+            <p>${escapeHtml(s.desc || 'Chưa có mô tả kỹ năng.')}</p>
+          </div>
+        `).join('')
+      : '<p style="color:#9e8e80;">Chưa có kỹ năng.</p>';
 
     const relatedHtml = related.length
       ? related.map(r => `
@@ -251,10 +259,24 @@ router.get('/tuong/:id', async (req, res) => {
       margin-bottom: 0;
     }
 
-    .gd-skill-card h3 {
-      margin: 0 0 8px 0;
+    .gd-skill-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gd-skill-head h3 {
+      margin: 0;
       color: #ffcc00;
       font-size: 1.05rem;
+    }
+
+    .gd-skill-actions {
+      display: flex;
+      gap: 6px;
     }
 
     .gd-skill-card p {
@@ -291,6 +313,46 @@ router.get('/tuong/:id', async (req, res) => {
     .gd-related-link:hover {
       border-color: #ffcc00;
       color: #ffcc00;
+    }
+
+    /* Form thêm / sửa dùng chung */
+    .qa-add-form {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #1f1816;
+      border: 1px solid rgba(255, 204, 0, 0.45);
+      border-radius: 10px;
+    }
+
+    .qa-add-form.open {
+      display: block;
+    }
+
+    .qa-form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffe27a;
+      margin-bottom: 8px;
+    }
+
+    .qa-add-form input,
+    .qa-add-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 7px;
+      border: 1px solid #4a3d36;
+      background: #120d0c;
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .qa-add-form textarea {
+      min-height: 92px;
+      resize: vertical;
     }
 
     /* Bảng Q&A */
@@ -358,42 +420,18 @@ router.get('/tuong/:id', async (req, res) => {
       cursor: pointer;
     }
 
+    .qa-btn:hover {
+      background: rgba(255, 204, 0, 0.25);
+    }
+
     .qa-btn-del {
       border-color: #ef4444;
       background: rgba(239, 68, 68, 0.12);
       color: #f87171;
     }
 
-    .qa-add-form {
-      display: none;
-      margin-top: 14px;
-      padding: 14px;
-      background: #1f1816;
-      border: 1px solid #4a3d36;
-      border-radius: 10px;
-    }
-
-    .qa-add-form.open {
-      display: block;
-    }
-
-    .qa-add-form input,
-    .qa-add-form textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      border-radius: 7px;
-      border: 1px solid #4a3d36;
-      background: #120d0c;
-      color: #fff;
-      font-size: 13px;
-      font-family: inherit;
-    }
-
-    .qa-add-form textarea {
-      min-height: 76px;
-      resize: vertical;
+    .qa-btn-del:hover {
+      background: rgba(239, 68, 68, 0.24);
     }
 
     .qa-admin-footer {
@@ -418,8 +456,24 @@ router.get('/tuong/:id', async (req, res) => {
       </div>
 
       <div class="gd-section">
-        <h2 class="gd-section-title">🔮 Kỹ năng</h2>
-        ${skillsHtml || '<p style="color:#9e8e80;">Chưa có kỹ năng.</p>'}
+        <h2 class="gd-section-title">
+          <span>🔮 Kỹ năng</span>
+          <button type="button" id="addSkillBtn" class="qa-btn" style="display:none;" onclick="openAddSkill()">+ Kỹ năng</button>
+        </h2>
+
+        <div id="skillsListWrap">
+          ${skillsHtml}
+        </div>
+
+        <form id="skillEditorForm" class="qa-add-form" onsubmit="submitSkill(event)">
+          <div id="skillFormLabel" class="qa-form-label">Thêm kỹ năng mới</div>
+          <input type="text" id="skillNameInput" required placeholder="Tên kỹ năng (VD: Ngự Hành)">
+          <textarea id="skillDescInput" placeholder="Mô tả kỹ năng (có thể xuống dòng)..."></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="filter-btn" onclick="closeSkillForm()">Hủy</button>
+            <button type="submit" id="saveSkillBtn" class="qa-btn" style="font-weight:bold;">Lưu kỹ năng</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -445,6 +499,7 @@ router.get('/tuong/:id', async (req, res) => {
       </div>
 
       <form id="faqAddForm" class="qa-add-form" onsubmit="submitFaq(event)">
+        <div class="qa-form-label">Thêm câu hỏi Q&amp;A</div>
         <input type="text" id="faqQuestionInput" required placeholder="Nhập câu hỏi (VD: Kỹ năng này có thể phát động khi...?)">
         <textarea id="faqAnswerInput" required placeholder="Nhập câu trả lời chi tiết..."></textarea>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -466,7 +521,9 @@ router.get('/tuong/:id', async (req, res) => {
 
   <script>
     const GENERAL_ID = ${JSON.stringify(general.id)};
+    let currentSkills = ${JSON.stringify(skillList)};
     let currentFaq = ${JSON.stringify(faqList)};
+    let editingSkillIndex = -1;
     let isAdmin = false;
 
     function esc(str) {
@@ -481,15 +538,41 @@ router.get('/tuong/:id', async (req, res) => {
     function updateAdminUi() {
       const authBtn = document.getElementById('adminAuthBtn');
       if (authBtn) authBtn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
-      const addBtn = document.getElementById('toggleFaqFormBtn');
-      if (addBtn) addBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      const addSkillBtn = document.getElementById('addSkillBtn');
+      if (addSkillBtn) addSkillBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      const addFaqBtn = document.getElementById('toggleFaqFormBtn');
+      if (addFaqBtn) addFaqBtn.style.display = isAdmin ? 'inline-block' : 'none';
       document.querySelectorAll('.admin-only-cell').forEach(el => {
         el.style.display = isAdmin ? '' : 'none';
       });
+      document.querySelectorAll('.admin-only-flex').forEach(el => {
+        el.style.display = isAdmin ? 'flex' : 'none';
+      });
       if (!isAdmin) {
+        closeSkillForm();
         const f = document.getElementById('faqAddForm');
         if (f) f.classList.remove('open');
       }
+    }
+
+    function renderSkills() {
+      const wrap = document.getElementById('skillsListWrap');
+      if (!currentSkills.length) {
+        wrap.innerHTML = '<p style="color:#9e8e80;">Chưa có kỹ năng.</p>';
+        return;
+      }
+      wrap.innerHTML = currentSkills.map((s, idx) =>
+        '<div class="gd-skill-card">' +
+          '<div class="gd-skill-head">' +
+            '<h3>' + esc(s.name) + '</h3>' +
+            '<div class="gd-skill-actions admin-only-flex" style="display:' + (isAdmin ? 'flex' : 'none') + ';">' +
+              '<button type="button" class="qa-btn" onclick="openEditSkill(' + idx + ')">Sửa</button>' +
+              '<button type="button" class="qa-btn qa-btn-del" onclick="deleteSkill(' + idx + ')">Xóa</button>' +
+            '</div>' +
+          '</div>' +
+          '<p>' + esc(s.desc || 'Chưa có mô tả kỹ năng.') + '</p>' +
+        '</div>'
+      ).join('');
     }
 
     function renderFaqTable() {
@@ -521,6 +604,7 @@ router.get('/tuong/:id', async (req, res) => {
         isAdmin = false;
       }
       updateAdminUi();
+      renderSkills();
       renderFaqTable();
     }
 
@@ -529,6 +613,7 @@ router.get('/tuong/:id', async (req, res) => {
         localStorage.removeItem('adminToken');
         isAdmin = false;
         updateAdminUi();
+        renderSkills();
         renderFaqTable();
         return;
       }
@@ -549,6 +634,85 @@ router.get('/tuong/:id', async (req, res) => {
       }
     }
 
+    // Thêm / Sửa / Xóa Kỹ năng
+    function openAddSkill() {
+      editingSkillIndex = -1;
+      document.getElementById('skillFormLabel').innerText = 'Thêm kỹ năng mới';
+      document.getElementById('skillNameInput').value = '';
+      document.getElementById('skillDescInput').value = '';
+      document.getElementById('skillEditorForm').classList.add('open');
+      document.getElementById('skillNameInput').focus();
+    }
+
+    function openEditSkill(index) {
+      const target = currentSkills[index];
+      if (!target) return;
+      editingSkillIndex = index;
+      document.getElementById('skillFormLabel').innerText = 'Chỉnh sửa kỹ năng: ' + (target.name || '');
+      document.getElementById('skillNameInput').value = target.name || '';
+      document.getElementById('skillDescInput').value = target.desc || '';
+      document.getElementById('skillEditorForm').classList.add('open');
+      document.getElementById('skillNameInput').focus();
+    }
+
+    function closeSkillForm() {
+      editingSkillIndex = -1;
+      const f = document.getElementById('skillEditorForm');
+      if (f) f.classList.remove('open');
+    }
+
+    async function saveSkillsList(nextSkills) {
+      const res = await fetch('/api/generals/' + encodeURIComponent(GENERAL_ID) + '/skills', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+        },
+        body: JSON.stringify({ skillPool: nextSkills })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert('⚠️ ' + (data.error || 'Không thể lưu kỹ năng!'));
+        return false;
+      }
+      currentSkills = Array.isArray(data.skillPool) ? data.skillPool : nextSkills;
+      renderSkills();
+      return true;
+    }
+
+    async function submitSkill(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const name = document.getElementById('skillNameInput').value.trim();
+      const desc = document.getElementById('skillDescInput').value.trim();
+      if (!name) return;
+
+      const btn = document.getElementById('saveSkillBtn');
+      btn.disabled = true;
+      btn.innerText = 'Đang lưu...';
+
+      const nextSkills = currentSkills.slice();
+      if (editingSkillIndex >= 0 && editingSkillIndex < nextSkills.length) {
+        nextSkills[editingSkillIndex] = { name, desc };
+      } else {
+        nextSkills.push({ name, desc });
+      }
+
+      const ok = await saveSkillsList(nextSkills);
+      btn.disabled = false;
+      btn.innerText = 'Lưu kỹ năng';
+      if (ok) closeSkillForm();
+    }
+
+    async function deleteSkill(index) {
+      if (!isAdmin) return;
+      const target = currentSkills[index];
+      if (!target || !confirm('Xóa kỹ năng "' + target.name + '"?')) return;
+      const nextSkills = currentSkills.filter((_, i) => i !== index);
+      await saveSkillsList(nextSkills);
+    }
+
+    // Thêm / Xóa Q&A
     function toggleFaqForm() {
       document.getElementById('faqAddForm').classList.toggle('open');
     }
@@ -681,6 +845,29 @@ router.put('/api/generals/:id', requireAdmin, async (req, res) => {
     res.json(mapGeneralRow(result.rows[0]));
   } catch (err) {
     res.status(500).json({ error: 'Không thể cập nhật tướng: ' + err.message });
+  }
+});
+
+router.put('/api/generals/:id/skills', requireAdmin, async (req, res) => {
+  if (!pool) return res.status(500).json({ error: 'Chưa cấu hình DATABASE_URL (Neon DB)!' });
+  try {
+    await ensureGeneralsTable();
+    const targetId = req.params.id;
+    const rawSkills = (req.body && req.body.skillPool) || [];
+    const cleanSkills = Array.isArray(rawSkills)
+      ? rawSkills
+          .filter(s => s && s.name && String(s.name).trim())
+          .map(s => ({ name: String(s.name).trim(), desc: String(s.desc || '').trim() }))
+      : [];
+
+    const result = await pool.query(
+      `UPDATE generals SET skill_pool = $1::jsonb, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING *`,
+      [JSON.stringify(cleanSkills), targetId]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Không tìm thấy tướng!' });
+    res.json(mapGeneralRow(result.rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: 'Không thể lưu kỹ năng: ' + err.message });
   }
 });
 
