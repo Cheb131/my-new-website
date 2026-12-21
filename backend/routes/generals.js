@@ -80,7 +80,7 @@ router.get('/tuong/phien-ban', (req, res) => {
   res.sendFile(path.join(publicPath, 'versions.html'));
 });
 
-// Trang chi tiết từng tướng (SSR SEO)
+// Trang chi tiết từng tướng (SSR SEO + dùng chung navbar.js)
 router.get('/tuong/:id', async (req, res) => {
   const targetId = req.params.id;
   try {
@@ -97,9 +97,12 @@ router.get('/tuong/:id', async (req, res) => {
         <!DOCTYPE html>
         <html lang="vi">
         <head><meta charset="UTF-8"><title>Không tìm thấy tướng</title></head>
-        <body style="font-family:sans-serif;text-align:center;padding:60px;">
-          <h1>Không tìm thấy võ tướng</h1>
-          <p><a href="/ky-nang">Quay lại trang Kỹ năng</a> | <a href="/">Về Trang chủ</a></p>
+        <body style="margin:0;font-family:sans-serif;text-align:center;background:#120d0c;color:#fff;">
+          <div style="padding:60px 16px;">
+            <h1>Không tìm thấy võ tướng</h1>
+            <p><a href="/ky-nang" style="color:#ffcc00;">Quay lại trang Kỹ năng</a> | <a href="/" style="color:#ffcc00;">Về Trang chủ</a></p>
+          </div>
+          <script src="/navbar.js"></script>
         </body>
         </html>
       `);
@@ -137,13 +140,7 @@ router.get('/tuong/:id', async (req, res) => {
   <link rel="canonical" href="${escapeHtml(pageUrl)}">
 </head>
 <body style="margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f3f4f6;color:#111827;">
-  <div style="max-width:860px;margin:0 auto;padding:24px 16px;">
-    <nav style="margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;">
-      <a href="/" style="color:#1d4ed8;text-decoration:none;font-weight:600;">← Trang chủ</a>
-      <a href="/ky-nang" style="color:#1d4ed8;text-decoration:none;">Trang Kỹ năng</a>
-      <a href="/tuong/phien-ban" style="color:#1d4ed8;text-decoration:none;">Tướng theo Phiên bản</a>
-    </nav>
-
+  <div style="max-width:860px;width:100%;margin:0 auto;padding:16px 16px 40px;box-sizing:border-box;">
     <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:24px;">
       <div style="background:${escapeHtml(general.bg_color)};color:#fff;padding:24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
         ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(general.name)}" style="width:120px;height:150px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,0.6);">` : ''}
@@ -168,6 +165,7 @@ router.get('/tuong/:id', async (req, res) => {
       <div>${relatedHtml}</div>
     </div>
   </div>
+  <script src="/navbar.js"></script>
 </body>
 </html>`);
   } catch (err) {
