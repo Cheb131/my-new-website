@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chi Tiết Bài Đánh | Wiki Tam Quốc Sát</title>
+    <meta name="description" content="Tra cứu chi tiết từng thẻ bài Tam Quốc Sát: hình ảnh, loại bài, mô tả công dụng và nguồn gốc phiên bản.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Chi Tiết Bài Đánh | Wiki Tam Quốc Sát">
+    <meta property="og:description" content="Hình ảnh, công dụng và nguồn gốc các thẻ bài Cơ bản, Công cụ và Trang bị trong Tam Quốc Sát.">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="vi_VN">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .detail-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 22px;
+        }
+
+        .card-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 16px;
+            width: 100%;
+        }
+
+        .card-info-box {
+            background: #171210;
+            border: 1px solid #3d302a;
+            border-top: 3px solid #ffcc00;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-info-box.coban { border-top-color: #38bdf8; }
+        .card-info-box.congcu { border-top-color: #c084fc; }
+        .card-info-box.trangbi { border-top-color: #fde047; }
+
+        .card-info-top {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .card-art-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .card-art-img {
+            width: 86px;
+            height: 118px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 204, 0, 0.6);
+            background: #110c0b;
+        }
+
+        .card-art-placeholder {
+            width: 86px;
+            height: 118px;
+            border-radius: 8px;
+            border: 1px dashed #6b5748;
+            background: radial-gradient(circle, #281f1b, #140f0e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffcc00;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .card-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-meta h2 {
+            margin: 0 0 6px;
+            font-size: 1.12rem;
+            color: #fff;
+        }
+
+        .card-type-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .card-type-badge.coban { background: #121b24; color: #38bdf8; border: 1px solid #1e3a54; }
+        .card-type-badge.congcu { background: #1b1224; color: #c084fc; border: 1px solid #3b1e54; }
+        .card-type-badge.trangbi { background: #242212; color: #fde047; border: 1px solid #544c1e; }
+
+        .card-source-line {
+            font-size: 12px;
+            color: #c7b8a8;
+        }
+
+        .card-source-line strong {
+            color: #ffcc00;
+        }
+
+        .card-effect-desc {
+            font-size: 12.5px;
+            color: #e6dfd5;
+            line-height: 1.5;
+            white-space: pre-line;
+            background: #120d0c;
+            border: 1px solid #2e241f;
+            border-radius: 8px;
+            padding: 10px;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 1040px;">
+        <h1>📖 CHI TIẾT BÀI ĐÁNH</h1>
+
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
+            <a href="/" class="filter-btn" style="text-decoration: none;">🏠 Trang chủ</a>
+            <a href="/deck" class="filter-btn" style="text-decoration: none; border-color: #ffcc00; color: #ffcc00;">📋 Danh sách 52 lá</a>
+            <a href="/rule" class="filter-btn" style="text-decoration: none; border-color: #38bdf8; color: #38bdf8;">📜 Thuật ngữ</a>
+        </div>
+
+        <div class="detail-controls">
+            <input
+                type="text"
+                id="cardSearchInput"
+                class="wiki-search-input"
+                placeholder="🔍 Tìm tên lá bài, công dụng hoặc nguồn phiên bản..."
+                oninput="applyCardFilters()"
+            >
+            <div class="kingdom-filters" id="cardTypeFilters">
+                <button type="button" class="filter-btn active" onclick="setCardTypeFilter('all', this)">Tất cả</button>
+                <button type="button" class="filter-btn" onclick="setCardTypeFilter('coban', this)">Cơ bản</button>
+                <button type="button" class="filter-btn" onclick="setCardTypeFilter('congcu', this)">Công cụ</button>
+                <button type="button" class="filter-btn" onclick="setCardTypeFilter('trangbi', this)">Trang bị</button>
+            </div>
+            <div id="cardCount" class="general-count"></div>
+            <button type="button" id="addCardBtn" class="filter-btn admin-add-btn" style="display: none;" onclick="openCardModal()">
+                ➕ Thêm thẻ bài mới
+            </button>
+        </div>
+
+        <div id="cardsDetailList" class="card-detail-grid"></div>
+
+        <div style="text-align: center; margin: 28px 0;">
+            <button id="adminAuthBtn" onclick="handleAdminAuth()" class="filter-btn" style="font-size: 11px; opacity: 0.7;">🔒 Đăng nhập Admin</button>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN THÊM / SỬA THẺ BÀI -->
+    <div id="cardModal" class="admin-modal-overlay" style="display: none;">
+        <div class="admin-modal">
+            <h3 id="cardModalTitle">➕ Thêm thẻ bài mới</h3>
+            <form id="cardForm" onsubmit="submitCardForm(event)">
+                <input type="hidden" id="cardEditModeId">
+
+                <label>Tên thẻ bài *</label>
+                <input type="text" id="cardNameInput" required placeholder="Ví dụ: Sát">
+
+                <div class="admin-row-2">
+                    <div>
+                        <label>Loại bài *</label>
+                        <select id="cardTypeInput">
+                            <option value="coban">Cơ bản</option>
+                            <option value="congcu">Công cụ</option>
+                            <option value="trangbi">Trang bị</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Nguồn / Phiên bản *</label>
+                        <input type="text" id="cardSourceInput" placeholder="Ví dụ: Bộ Cơ Bản">
+                    </div>
+                </div>
+
+                <label>Mô tả công dụng *</label>
+                <textarea id="cardDescInput" rows="4" required placeholder="Nhập công dụng chi tiết (bấm Enter để xuống dòng)..."></textarea>
+
+                <div class="admin-modal-actions">
+                    <button type="button" class="filter-btn" onclick="closeCardModal()">Hủy</button>
+                    <button type="submit" class="filter-btn admin-save-btn">💾 Lưu thẻ bài</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <input type="file" id="cardDetailImageInput" accept="image/*" style="display: none;">
+
+    <script>
+        let isAdmin = false;
+        let allCardDetails = [];
+        let customCardImages = {};
+        let currentTypeFilter = 'all';
+        let pendingCardImageId = null;
+
+        const TYPE_LABELS = {
+            coban: 'Cơ bản',
+            congcu: 'Công cụ',
+            trangbi: 'Trang bị'
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        async function checkAdminStatus() {
+            const token = localStorage.getItem('adminToken') || '';
+            try {
+                const res = await fetch('/api/admin/status', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                isAdmin = Boolean(data.isAdmin);
+            } catch {
+                isAdmin = false;
+            }
+            const btn = document.getElementById('adminAuthBtn');
+            if (btn) btn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
+            const addBtn = document.getElementById('addCardBtn');
+            if (addBtn) addBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        }
+
+        async function handleAdminAuth() {
+            if (isAdmin) {
+                localStorage.removeItem('adminToken');
+                isAdmin = false;
+                await checkAdminStatus();
+                applyCardFilters();
+                return;
+            }
+            const password = prompt('Nhập mật khẩu Admin:');
+            if (!password) return;
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || 'Sai mật khẩu!');
+                localStorage.setItem('adminToken', data.token);
+                await checkAdminStatus();
+                applyCardFilters();
+            } catch {
+                alert('Lỗi kết nối khi đăng nhập!');
+            }
+        }
+
+        async function loadCardDetails() {
+            await checkAdminStatus();
+            const container = document.getElementById('cardsDetailList');
+            try {
+                const [cardsRes, imgRes] = await Promise.all([
+                    fetch('/api/card-details'),
+                    fetch('/api/images').catch(() => null)
+                ]);
+                allCardDetails = await cardsRes.json();
+                if (imgRes && imgRes.ok) {
+                    const imgData = await imgRes.json();
+                    customCardImages = imgData.cards || {};
+                }
+                applyCardFilters();
+            } catch {
+                container.innerHTML = '<p style="color:#ff4444;">⚠️ Lỗi tải dữ liệu bài đánh!</p>';
+            }
+        }
+
+        function setCardTypeFilter(type, btnEl) {
+            currentTypeFilter = type;
+            document.querySelectorAll('#cardTypeFilters .filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            applyCardFilters();
+        }
+
+        function applyCardFilters() {
+            const keyword = (document.getElementById('cardSearchInput').value || '').trim().toLowerCase();
+            const filtered = allCardDetails.filter(c => {
+                const matchType = currentTypeFilter === 'all' || c.card_type === currentTypeFilter;
+                if (!matchType) return false;
+                if (!keyword) return true;
+                const hay = `${c.name || ''} ${c.description || ''} ${c.source || ''} ${TYPE_LABELS[c.card_type] || ''}`.toLowerCase();
+                return hay.includes(keyword);
+            });
+            renderCardDetails(filtered);
+        }
+
+        function renderCardDetails(cards) {
+            const container = document.getElementById('cardsDetailList');
+            const countEl = document.getElementById('cardCount');
+            if (countEl) countEl.innerText = `Đang hiển thị ${cards.length} / ${allCardDetails.length} thẻ bài`;
+
+            if (cards.length === 0) {
+                container.innerHTML = '<div class="empty-msg" style="grid-column: 1 / -1; text-align:center; padding:24px;">Chưa có thẻ bài nào phù hợp.</div>';
+                return;
+            }
+
+            container.innerHTML = cards.map(c => {
+                const imgKey = `detail_${c.id}`;
+                const imgUrl = customCardImages[imgKey] || c.image_url || '';
+                const imgBlock = imgUrl
+                    ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(c.name)}" class="card-art-img">`
+                    : `<div class="card-art-placeholder">${escapeHtml((c.name || '?').charAt(0))}</div>`;
+
+                const imgActions = isAdmin
+                    ? `<div class="avatar-actions">
+                         <button type="button" class="upload-avatar-btn" onclick="openCardImagePicker('${escapeHtml(c.id)}')">📷 ${imgUrl ? 'Đổi' : 'Ảnh'}</button>
+                         ${imgUrl ? `<button type="button" class="remove-avatar-btn" title="Xóa ảnh" onclick="removeCardImage('${escapeHtml(c.id)}')">✖</button>` : ''}
+                       </div>`
+                    : '';
+
+                const manageActions = isAdmin
+                    ? `<div class="general-manage-actions" style="justify-content:flex-start; margin:4px 0 0;">
+                         <button type="button" class="mini-edit-btn" onclick="openCardModal('${escapeHtml(c.id)}')">✏️ Sửa</button>
+                         <button type="button" class="mini-delete-btn" onclick="deleteCardDetail('${escapeHtml(c.id)}', '${escapeHtml(c.name)}')">🗑️ Xóa</button>
+                       </div>`
+                    : '';
+
+                return `
+                    <article class="card-info-box ${escapeHtml(c.card_type)}">
+                        <div class="card-info-top">
+                            <div class="card-art-wrap">
+                                ${imgBlock}
+                                ${imgActions}
+                            </div>
+                            <div class="card-meta">
+                                <span class="card-type-badge ${escapeHtml(c.card_type)}">${TYPE_LABELS[c.card_type] || c.card_type}</span>
+                                <h2>${escapeHtml(c.name)}</h2>
+                                <div class="card-source-line"><strong>Nguồn:</strong> ${escapeHtml(c.source || 'Đang cập nhật')}</div>
+                                ${manageActions}
+                            </div>
+                        </div>
+                        <div class="card-effect-desc">${escapeHtml(c.description || 'Chưa có mô tả công dụng.')}</div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openCardImagePicker(cardId) {
+            if (!isAdmin) return;
+            pendingCardImageId = cardId;
+            const input = document.getElementById('cardDetailImageInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        async function removeCardImage(cardId) {
+            if (!isAdmin) return;
+            const imgKey = `detail_${cardId}`;
+            try {
+                const res = await fetch(`/api/images/card/${encodeURIComponent(imgKey)}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '') }
+                });
+                if (!res.ok) return alert('⚠️ Không thể xóa ảnh!');
+                delete customCardImages[imgKey];
+                applyCardFilters();
+            } catch {
+                alert('⚠️ Lỗi kết nối!');
+            }
+        }
+
+        document.getElementById('cardDetailImageInput').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !pendingCardImageId) return;
+            const imgKey = `detail_${pendingCardImageId}`;
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('targetType', 'card');
+            formData.append('targetId', imgKey);
+
+            try {
+                const res = await fetch('/api/upload-image', {
+                    method: 'POST',
+                    headers: { Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '') },
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload thất bại');
+                customCardImages[imgKey] = data.imageUrl;
+                applyCardFilters();
+            } catch (err) {
+                alert('⚠️ Lỗi tải ảnh: ' + err.message);
+            } finally {
+                pendingCardImageId = null;
+            }
+        });
+
+        function openCardModal(cardId = null) {
+            if (!isAdmin) return;
+            const modal = document.getElementById('cardModal');
+            const titleEl = document.getElementById('cardModalTitle');
+            const editIdEl = document.getElementById('cardEditModeId');
+
+            if (cardId) {
+                const card = allCardDetails.find(c => c.id === cardId);
+                if (!card) return;
+                titleEl.innerText = `✏️ Sửa thẻ bài: ${card.name}`;
+                editIdEl.value = card.id;
+                document.getElementById('cardNameInput').value = card.name || '';
+                document.getElementById('cardTypeInput').value = card.card_type || 'coban';
+                document.getElementById('cardSourceInput').value = card.source || '';
+                document.getElementById('cardDescInput').value = card.description || '';
+            } else {
+                titleEl.innerText = '➕ Thêm thẻ bài mới';
+                editIdEl.value = '';
+                document.getElementById('cardForm').reset();
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeCardModal() {
+            document.getElementById('cardModal').style.display = 'none';
+        }
+
+        async function submitCardForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById('cardEditModeId').value;
+            const payload = {
+                name: document.getElementById('cardNameInput').value.trim(),
+                card_type: document.getElementById('cardTypeInput').value,
+                source: document.getElementById('cardSourceInput').value.trim(),
+                description: document.getElementById('cardDescInput').value.trim()
+            };
+
+            const url = editId ? `/api/card-details/${encodeURIComponent(editId)}` : '/api/card-details';
+            const method = editId ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) return alert('⚠️ ' + (data.error || 'Lưu thất bại!'));
+                closeCardModal();
+                loadCardDetails();
+            } catch {
+                alert('⚠️ Lỗi kết nối khi lưu thẻ bài!');
+            }
+        }
+
+        async function deleteCardDetail(cardId, cardName) {
+            if (!confirm(`Bạn có chắc muốn xóa thẻ bài "${cardName}"?`)) return;
+            try {
+                const res = await fetch(`/api/card-details/${encodeURIComponent(cardId)}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '') }
+                });
+                if (!res.ok) return alert('⚠️ Không thể xóa thẻ bài!');
+                loadCardDetails();
+            } catch {
+                alert('⚠️ Lỗi kết nối khi xóa thẻ bài!');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCardDetails);
+    </script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tướng Theo Phiên Bản | Wiki Tam Quốc Sát</title>
+    <meta name="description" content="Danh sách võ tướng Tam Quốc Sát được phân loại theo từng phiên bản và bộ mở rộng.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Tướng Theo Phiên Bản | Wiki Tam Quốc Sát">
+    <meta property="og:description" content="Tra cứu nhanh các tướng Tam Quốc Sát theo bộ mở rộng và phiên bản phát hành.">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="vi_VN">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .version-group {
+            width: 100%;
+            background: #161211;
+            border: 1px solid #382c26;
+            border-left: 4px solid #ffcc00;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .version-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .version-header h2 {
+            margin: 0;
+            font-size: 1.12rem;
+            color: #ffcc00;
+        }
+
+        .version-count {
+            font-size: 12px;
+            color: #a69282;
+        }
+
+        .version-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 12px;
+        }
+
+        .version-gen-card {
+            background: #1f1816;
+            border: 1px solid #3d302a;
+            border-top: 3px solid var(--gen-color, #4a4a4a);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+            transition: transform 0.16s ease, border-color 0.16s ease;
+        }
+
+        .version-gen-card:hover {
+            transform: translateY(-2px);
+            border-color: #ffcc00;
+        }
+
+        .v-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffcc00;
+            background: #120d0c;
+        }
+
+        .v-avatar.placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .v-name {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13.5px;
+        }
+
+        .v-name:hover {
+            color: #ffcc00;
+            text-decoration: underline;
+        }
+
+        .v-meta {
+            font-size: 11px;
+            color: #b8a89a;
+        }
+
+        .v-assign-row {
+            margin-top: 6px;
+            width: 100%;
+            display: flex;
+            gap: 4px;
+        }
+
+        .v-assign-input {
+            width: 100%;
+            padding: 4px 6px;
+            border-radius: 5px;
+            border: 1px solid #4a3d36;
+            background: #120d0c;
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .v-assign-btn {
+            padding: 4px 8px;
+            border-radius: 5px;
+            border: 1px solid #ffcc00;
+            background: rgba(255, 204, 0, 0.15);
+            color: #ffcc00;
+            font-size: 11px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .admin-add-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .admin-add-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.92;
+        }
+
+        /* Modal thêm tướng */
+        .gen-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .gen-modal-backdrop.open {
+            display: flex;
+        }
+
+        .gen-modal {
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #1a1412;
+            border: 1px solid #ffcc00;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: left;
+            color: #fff;
+        }
+
+        .gen-modal h3 {
+            margin: 0 0 14px 0;
+            color: #ffcc00;
+            font-size: 1.15rem;
+        }
+
+        .gen-field {
+            margin-bottom: 12px;
+        }
+
+        .gen-field label {
+            display: block;
+            font-size: 12px;
+            color: #d6c5b5;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .gen-field input,
+        .gen-field select,
+        .gen-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border-radius: 7px;
+            border: 1px solid #4a3d36;
+            background: #120d0c;
+            color: #fff;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .gen-field textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .gen-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .skill-entry {
+            background: #120d0c;
+            border: 1px solid #382c26;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .skill-entry-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #ffcc00;
+        }
+
+        .skill-remove-btn {
+            background: transparent;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .gen-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 520px) {
+            .gen-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 1020px;">
+        <h1>📦 TƯỚNG THEO PHIÊN BẢN</h1>
+
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
+            <a href="/" class="filter-btn" style="text-decoration: none;">🏠 Trang chủ</a>
+            <a href="/ky-nang" class="filter-btn" style="text-decoration: none; border-color: #ffcc00; color: #ffcc00;">🔮 Trang kỹ năng</a>
+            <a href="/deck" class="filter-btn" style="text-decoration: none;">📚 Bài đánh</a>
+            <a href="/rule" class="filter-btn" style="text-decoration: none; border-color: #38bdf8; color: #38bdf8;">📜 Thuật ngữ</a>
+            <button type="button" id="addGeneralBtn" class="admin-add-btn" style="display: none;" onclick="openAddGeneralModal()">+ Tướng</button>
+        </div>
+
+        <div class="wiki-controls">
+            <input
+                type="text"
+                id="versionSearchInput"
+                class="wiki-search-input"
+                placeholder="🔍 Tìm tên tướng, thế lực hoặc tên phiên bản..."
+                oninput="applyVersionFilters()"
+            >
+            <div class="kingdom-filters" id="versionFilterButtons"></div>
+        </div>
+
+        <div id="versionsContainer" style="width: 100%;"></div>
+
+        <div style="text-align: center; margin: 28px 0;">
+            <button id="adminAuthBtn" onclick="handleAdminAuth()" class="filter-btn" style="font-size: 11px; opacity: 0.7;">🔒 Đăng nhập Admin</button>
+        </div>
+    </div>
+
+    <!-- Modal Thêm Tướng -->
+    <div id="addGeneralModal" class="gen-modal-backdrop" onclick="if(event.target === this) closeAddGeneralModal()">
+        <div class="gen-modal">
+            <h3>➕ Thêm Võ Tướng Mới</h3>
+            <form id="addGeneralForm" onsubmit="submitNewGeneral(event)">
+                <div class="gen-row-2">
+                    <div class="gen-field">
+                        <label for="newGenName">Tên tướng *</label>
+                        <input type="text" id="newGenName" required placeholder="VD: Gia Cát Lượng">
+                    </div>
+                    <div class="gen-field">
+                        <label for="newGenTitle">Danh hiệu</label>
+                        <input type="text" id="newGenTitle" placeholder="VD: Ngọa Long Tiên Sinh">
+                    </div>
+                </div>
+
+                <div class="gen-row-2">
+                    <div class="gen-field">
+                        <label for="newGenKingdom">Thế lực *</label>
+                        <select id="newGenKingdom" required onchange="syncColorByKingdom()">
+                            <option value="Ngụy">Ngụy</option>
+                            <option value="Thục">Thục</option>
+                            <option value="Ngô">Ngô</option>
+                            <option value="Quần">Quần</option>
+                            <option value="Tấn">Tấn</option>
+                            <option value="Thần">Thần</option>
+                            <option value="Ma">Ma</option>
+                        </select>
+                    </div>
+                    <div class="gen-field">
+                        <label for="newGenColor">Màu nền thẻ</label>
+                        <input type="color" id="newGenColor" value="#1e3a8a" style="height: 36px; padding: 2px;">
+                    </div>
+                </div>
+
+                <div class="gen-field">
+                    <label for="newGenVersion">Phiên bản / Bộ mở rộng</label>
+                    <input type="text" id="newGenVersion" placeholder="VD: Cơ Bản, Giới Hạn, Thần Tướng..." list="versionSuggestions">
+                    <datalist id="versionSuggestions"></datalist>
+                </div>
+
+                <div class="gen-field">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label style="margin: 0;">Kỹ năng</label>
+                        <button type="button" class="v-assign-btn" onclick="addSkillInputRow()">+ Thêm kỹ năng</button>
+                    </div>
+                    <div id="newGenSkillsWrap"></div>
+                </div>
+
+                <div class="gen-modal-actions">
+                    <button type="button" class="filter-btn" onclick="closeAddGeneralModal()">Hủy</button>
+                    <button type="submit" id="saveNewGenBtn" class="admin-add-btn">Lưu tướng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+
+    <script>
+        let isAdmin = false;
+        let allGenerals = [];
+        let customGeneralImages = {};
+        let selectedVersion = 'all';
+
+        const KINGDOM_COLORS = {
+            'Ngụy': '#1e3a8a',
+            'Thục': '#b31d1d',
+            'Ngô': '#15803d',
+            'Quần': '#4a4a4a',
+            'Tấn': '#5c2d91',
+            'Thần': '#cc9900',
+            'Ma': '#4c1d95'
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function updateAdminUi() {
+            const authBtn = document.getElementById('adminAuthBtn');
+            if (authBtn) authBtn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
+            const addBtn = document.getElementById('addGeneralBtn');
+            if (addBtn) addBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        }
+
+        async function checkAdminStatus() {
+            const token = localStorage.getItem('adminToken') || '';
+            try {
+                const res = await fetch('/api/admin/status', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json();
+                isAdmin = Boolean(data.isAdmin);
+            } catch {
+                isAdmin = false;
+            }
+            updateAdminUi();
+        }
+
+        async function handleAdminAuth() {
+            if (isAdmin) {
+                localStorage.removeItem('adminToken');
+                isAdmin = false;
+                updateAdminUi();
+                applyVersionFilters();
+                return;
+            }
+            const password = prompt('Nhập mật khẩu Admin:');
+            if (!password) return;
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || 'Sai mật khẩu!');
+                localStorage.setItem('adminToken', data.token);
+                await checkAdminStatus();
+                applyVersionFilters();
+            } catch {
+                alert('Lỗi kết nối khi đăng nhập!');
+            }
+        }
+
+        function syncColorByKingdom() {
+            const k = document.getElementById('newGenKingdom').value;
+            const colorInput = document.getElementById('newGenColor');
+            if (colorInput && KINGDOM_COLORS[k]) {
+                colorInput.value = KINGDOM_COLORS[k];
+            }
+        }
+
+        function addSkillInputRow(name = '', desc = '') {
+            const wrap = document.getElementById('newGenSkillsWrap');
+            const idx = wrap.children.length + 1;
+            const div = document.createElement('div');
+            div.className = 'skill-entry';
+            div.innerHTML = `
+                <div class="skill-entry-head">
+                    <span>Kỹ năng ${idx}</span>
+                    <button type="button" class="skill-remove-btn" onclick="this.closest('.skill-entry').remove()">Xóa</button>
+                </div>
+                <input type="text" class="skill-name-input" placeholder="Tên kỹ năng" value="${escapeHtml(name)}" style="margin-bottom:6px;">
+                <textarea class="skill-desc-input" placeholder="Mô tả kỹ năng (có thể xuống dòng)...">${escapeHtml(desc)}</textarea>
+            `;
+            wrap.appendChild(div);
+        }
+
+        function openAddGeneralModal() {
+            if (!isAdmin) return alert('Chỉ Admin mới có thể thêm tướng!');
+            document.getElementById('addGeneralForm').reset();
+            syncColorByKingdom();
+            const wrap = document.getElementById('newGenSkillsWrap');
+            wrap.innerHTML = '';
+            addSkillInputRow();
+
+            const suggestions = document.getElementById('versionSuggestions');
+            const existingVersions = Array.from(new Set(allGenerals.map(g => (g.version || '').trim()).filter(Boolean)));
+            suggestions.innerHTML = existingVersions.map(v => `<option value="${escapeHtml(v)}">`).join('');
+
+            if (selectedVersion !== 'all' && selectedVersion !== 'Chưa phân loại') {
+                document.getElementById('newGenVersion').value = selectedVersion;
+            }
+
+            document.getElementById('addGeneralModal').classList.add('open');
+        }
+
+        function closeAddGeneralModal() {
+            document.getElementById('addGeneralModal').classList.remove('open');
+        }
+
+        async function submitNewGeneral(event) {
+            event.preventDefault();
+            if (!isAdmin) return;
+
+            const name = document.getElementById('newGenName').value.trim();
+            const title = document.getElementById('newGenTitle').value.trim();
+            const kingdom = document.getElementById('newGenKingdom').value;
+            const bg_color = document.getElementById('newGenColor').value;
+            const version = document.getElementById('newGenVersion').value.trim();
+
+            const skillPool = Array.from(document.querySelectorAll('#newGenSkillsWrap .skill-entry'))
+                .map(row => ({
+                    name: row.querySelector('.skill-name-input').value.trim(),
+                    desc: row.querySelector('.skill-desc-input').value.trim()
+                }))
+                .filter(s => s.name);
+
+            const saveBtn = document.getElementById('saveNewGenBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerText = 'Đang lưu...';
+
+            try {
+                const res = await fetch('/api/generals', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+                    },
+                    body: JSON.stringify({ name, title, kingdom, bg_color, version, skillPool })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert('⚠️ ' + (data.error || 'Không thể thêm tướng!'));
+                    return;
+                }
+                allGenerals.push(data);
+                closeAddGeneralModal();
+                buildVersionButtons();
+                applyVersionFilters();
+            } catch {
+                alert('⚠️ Lỗi kết nối khi thêm tướng!');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerText = 'Lưu tướng';
+            }
+        }
+
+        async function loadData() {
+            await checkAdminStatus();
+            try {
+                const [genRes, imgRes] = await Promise.all([
+                    fetch('/api/generals'),
+                    fetch('/api/images').catch(() => null)
+                ]);
+                allGenerals = await genRes.json();
+                if (imgRes && imgRes.ok) {
+                    const imgData = await imgRes.json();
+                    customGeneralImages = imgData.generals || {};
+                }
+                buildVersionButtons();
+                applyVersionFilters();
+            } catch {
+                document.getElementById('versionsContainer').innerHTML = '<p style="color:#ff4444;">⚠️ Lỗi tải danh sách tướng!</p>';
+            }
+        }
+
+        function getVersionLabel(gen) {
+            const v = (gen.version || '').trim();
+            return v || 'Chưa phân loại';
+        }
+
+        function buildVersionButtons() {
+            const wrap = document.getElementById('versionFilterButtons');
+            const versions = Array.from(new Set(allGenerals.map(getVersionLabel)));
+            wrap.innerHTML = `<button type="button" class="filter-btn ${selectedVersion === 'all' ? 'active' : ''}" onclick="setVersionFilter('all')">Tất cả</button>`
+                + versions.map(v => `<button type="button" class="filter-btn ${selectedVersion === v ? 'active' : ''}" onclick="setVersionFilter('${escapeHtml(v)}')">${escapeHtml(v)}</button>`).join('');
+        }
+
+        function setVersionFilter(version) {
+            selectedVersion = version;
+            buildVersionButtons();
+            applyVersionFilters();
+        }
+
+        function applyVersionFilters() {
+            const keyword = (document.getElementById('versionSearchInput').value || '').trim().toLowerCase();
+            const filtered = allGenerals.filter(g => {
+                const v = getVersionLabel(g);
+                if (selectedVersion !== 'all' && v !== selectedVersion) return false;
+                if (!keyword) return true;
+                return `${g.name || ''} ${g.kingdom || ''} ${v}`.toLowerCase().includes(keyword);
+            });
+            renderGroups(filtered);
+        }
+
+        function renderGroups(generals) {
+            const container = document.getElementById('versionsContainer');
+            if (generals.length === 0) {
+                container.innerHTML = '<div class="empty-msg" style="text-align:center; padding:24px;">Không tìm thấy tướng nào phù hợp.</div>';
+                return;
+            }
+
+            const grouped = {};
+            generals.forEach(g => {
+                const v = getVersionLabel(g);
+                if (!grouped[v]) grouped[v] = [];
+                grouped[v].push(g);
+            });
+
+            container.innerHTML = Object.entries(grouped).map(([versionName, list]) => {
+                const cardsHtml = list.map(g => {
+                    const avatarUrl = customGeneralImages[g.id];
+                    const avatarEl = avatarUrl
+                        ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(g.name)}" class="v-avatar">`
+                        : `<div class="v-avatar placeholder">${escapeHtml((g.name || '?').charAt(0))}</div>`;
+
+                    const adminRow = isAdmin
+                        ? `<div class="v-assign-row">
+                             <input type="text" class="v-assign-input" id="ver_${escapeHtml(g.id)}" value="${escapeHtml(g.version || '')}" placeholder="Tên phiên bản...">
+                             <button type="button" class="v-assign-btn" onclick="saveGeneralVersion('${escapeHtml(g.id)}')">Lưu</button>
+                           </div>`
+                        : '';
+
+                    return `
+                        <div class="version-gen-card" style="--gen-color: ${escapeHtml(g.bg_color || '#4a4a4a')};">
+                            ${avatarEl}
+                            <a href="/tuong/${encodeURIComponent(g.id)}" class="v-name">${escapeHtml(g.name)}</a>
+                            <div class="v-meta">${escapeHtml(g.kingdom)}${g.title ? ' · ' + escapeHtml(g.title) : ''}</div>
+                            ${adminRow}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="version-group">
+                        <div class="version-header">
+                            <h2>📦 ${escapeHtml(versionName)}</h2>
+                            <span class="version-count">${list.length} tướng</span>
+                        </div>
+                        <div class="version-grid">${cardsHtml}</div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        async function saveGeneralVersion(generalId) {
+            if (!isAdmin) return;
+            const input = document.getElementById(`ver_${generalId}`);
+            const newVersion = (input ? input.value : '').trim();
+            try {
+                const res = await fetch(`/api/generals/${encodeURIComponent(generalId)}/version`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+                    },
+                    body: JSON.stringify({ version: newVersion })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert('⚠️ ' + (data.error || 'Không thể lưu phiên bản!'));
+                const target = allGenerals.find(g => g.id === generalId);
+                if (target) target.version = data.version;
+                buildVersionButtons();
+                applyVersionFilters();
+            } catch {
+                alert('⚠️ Lỗi kết nối khi lưu phiên bản!');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>

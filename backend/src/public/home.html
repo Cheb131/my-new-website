@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-site-verification" content="4OD5U5_2UtyuIGy93vs6J9wx64MB5LnTbk4Y6Y_EtoM" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wiki Tam Quốc Sát – Tra Cứu Tướng, Bài Đánh, Kỹ Năng & Luật Chơi</title>
+    <meta name="description" content="Wiki Tam Quốc Sát tiếng Việt: tra cứu tướng theo thế lực và phiên bản, thư viện 52 lá bài đánh, công cụ kỹ năng ngẫu nhiên và cẩm nang luật chơi, thuật ngữ.">
+    <meta name="keywords" content="Tam Quốc Sát, wiki Tam Quốc Sát, tướng Tam Quốc Sát, bài đánh, thuật ngữ, luật chơi, kỹ năng">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Wiki Tam Quốc Sát – Trang Chủ">
+    <meta property="og:description" content="Tra cứu tướng, bài đánh, kỹ năng tương tác và thuật ngữ Tam Quốc Sát đầy đủ.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            padding: 0;
+            align-items: stretch;
+        }
+
+        /* ==========================================
+           THANH MENU ĐIỀU HƯỚNG (CÓ MENU XỔ XUỐNG)
+           ========================================== */
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(18, 12, 11, 0.96);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.35);
+            backdrop-filter: blur(8px);
+            width: 100%;
+        }
+
+        .nav-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            color: #ffcc00;
+            font-weight: bold;
+            font-size: 1.08rem;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link, .dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #f0eae1;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .dropdown-toggle:hover,
+        .nav-item.open > .dropdown-toggle {
+            color: #ffcc00;
+            border-color: rgba(255, 204, 0, 0.45);
+            background: rgba(255, 204, 0, 0.08);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 195px;
+            background: #1b1412;
+            border: 1px solid rgba(255, 204, 0, 0.45);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+            list-style: none;
+            z-index: 1200;
+        }
+
+        .nav-item.open > .dropdown-menu {
+            display: block;
+        }
+
+        @media (hover: hover) {
+            .nav-item:hover > .dropdown-menu {
+                display: block;
+            }
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 6px;
+            color: #e6dfd5;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.18s ease;
+        }
+
+        .dropdown-menu a:hover {
+            background: rgba(255, 204, 0, 0.14);
+            color: #ffcc00;
+        }
+
+        /* ==========================================
+           NỘI DUNG TRANG CHỦ WIKI
+           ========================================== */
+        .home-wrapper {
+            max-width: 1020px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 36px 18px 60px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 28px 20px 34px;
+            background: linear-gradient(145deg, rgba(44, 30, 26, 0.85), rgba(17, 11, 10, 0.95));
+            border: 1px solid rgba(255, 204, 0, 0.35);
+            border-radius: 16px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 1.9rem;
+        }
+
+        .hero p {
+            color: #d6ccc2;
+            font-size: 14px;
+            max-width: 620px;
+            margin: 0 auto 22px;
+            line-height: 1.55;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-gold {
+            background: #ffcc00;
+            color: #000;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 13.5px;
+            border: 1px solid #ffcc00;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-gold:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #ffcc00;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 13.5px;
+            border: 1px solid rgba(255, 204, 0, 0.55);
+            transition: background 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 204, 0, 0.1);
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .home-card {
+            background: #171210;
+            border: 1px solid #3a2d27;
+            border-top: 3px solid #ffcc00;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .home-card:hover {
+            transform: translateY(-3px);
+            border-color: #ffcc00;
+        }
+
+        .home-card h2 {
+            font-size: 1.08rem;
+            color: #ffcc00;
+            margin: 0;
+        }
+
+        .home-card p {
+            font-size: 13px;
+            color: #cfc5b9;
+            line-height: 1.5;
+            margin: 0;
+            flex: 1;
+        }
+
+        .card-links {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .card-links a {
+            display: block;
+            padding: 7px 10px;
+            border-radius: 7px;
+            background: #221a17;
+            color: #f0eae1;
+            text-decoration: none;
+            font-size: 12.5px;
+            border: 1px solid #3d302a;
+            transition: all 0.18s ease;
+        }
+
+        .card-links a:hover {
+            border-color: #ffcc00;
+            color: #ffcc00;
+        }
+
+        .home-footer {
+            text-align: center;
+            color: #8f7e70;
+            font-size: 12px;
+            margin-top: 36px;
+        }
+
+        @media (max-width: 640px) {
+            .nav-inner {
+                padding: 10px 12px;
+            }
+            .hero h1 {
+                font-size: 1.45rem;
+            }
+            .nav-link, .dropdown-toggle {
+                padding: 7px 10px;
+                font-size: 12.5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- THANH MENU CHÍNH -->
+    <nav class="site-nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand"> WIKI TAM QUỐC SÁT</a>
+
+            <ul class="nav-menu">
+                <li class="nav-item dropdown">
+                    <button type="button" class="dropdown-toggle" onclick="toggleDropdown(this)">
+                         Bài đánh ▾
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a href="/deck"> Danh sách bài đánh</a></li>
+                        <li><a href="/bai-danh/chi-tiet"> Chi tiết bài đánh</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="/rule" class="nav-link"> Thuật ngữ</a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <button type="button" class="dropdown-toggle" onclick="toggleDropdown(this)">
+                         Tướng ▾
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a href="/ky-nang#the-luc"> Thế lực</a></li>
+                        <li><a href="/tuong/phien-ban"> Phiên bản</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="/ky-nang" class="nav-link"> Kỹ năng</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="home-wrapper">
+        <section class="hero">
+            <h1>⚔️ WIKI TAM QUỐC SÁT ⚔️</h1>
+            <p>
+                Trang tra cứu tổng hợp dành cho người chơi Tam Quốc Sát: từ danh sách tướng theo thế lực & phiên bản,
+                công cụ quay kỹ năng tương tác, ma trận 52 lá bài đánh đến cẩm nang luật chơi và thuật ngữ cơ bản.
+            </p>
+            <div class="hero-actions">
+                <a href="/ky-nang" class="btn-gold">🔮 Vào Trang Kỹ Năng</a>
+                <a href="/deck" class="btn-outline">📚 Xem Thư Viện Bài</a>
+            </div>
+        </section>
+
+        <section class="section-grid">
+            <div class="home-card">
+                <h2> Bài đánh</h2>
+                <p>Tra cứu toàn bộ 52 lá bài Tây theo điểm số, chất bài, đánh dấu ấn ký và xem chi tiết từng loại lá bài.</p>
+                <div class="card-links">
+                    <a href="/deck"> Danh sách bài đánh ➔</a>
+                    <a href="/bai-danh/chi-tiet"> Chi tiết bài đánh ➔</a>
+                </div>
+            </div>
+
+            <div class="home-card">
+                <h2> Tướng</h2>
+                <p>Khám phá hệ thống võ tướng Tam Quốc Sát phân loại theo thế lực (Ngụy, Thục, Ngô, Quần, Tấn, Thần, Ma) và phiên bản.</p>
+                <div class="card-links">
+                    <a href="/ky-nang#the-luc"> Theo Thế lực ➔</a>
+                    <a href="/tuong/phien-ban"> Theo Phiên bản ➔</a>
+                </div>
+            </div>
+
+            <div class="home-card">
+                <h2> Thuật ngữ & Luật chơi</h2>
+                <p>Hiểu rõ 6 giai đoạn lượt chơi, khoảng cách, tầm đánh và phân biệt nhanh các thuật ngữ dễ gây nhầm lẫn.</p>
+                <div class="card-links">
+                    <a href="/rule">📖 Mở trang Thuật ngữ ➔</a>
+                </div>
+            </div>
+
+            <div class="home-card">
+                <h2> Trang Kỹ năng</h2>
+                <p>Công cụ tương tác chọn tướng, kích hoạt kỹ năng ngẫu nhiên (Độn Thế, Bác Lãm, Thiên Thư, Bình Tài...) và quản trị Admin.</p>
+                <div class="card-links">
+                    <a href="/ky-nang"> Mở Trang Kỹ năng ➔</a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="home-footer">
+            Wiki Tam Quốc Sát — Dữ liệu tướng & hình ảnh được cập nhật trực tuyến qua hệ thống Admin.
+        </footer>
+    </main>
+
+    <script>
+        function toggleDropdown(btn) {
+            const item = btn.closest('.nav-item');
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.nav-item.open').forEach(el => el.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.nav-item.dropdown')) {
+                document.querySelectorAll('.nav-item.open').forEach(el => el.classList.remove('open'));
+            }
+        });
+    </script>
+</body>
+</html>
