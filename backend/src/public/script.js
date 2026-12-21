@@ -416,7 +416,7 @@ async function loadGenerals() {
     const resultDiv = document.getElementById('result');
     try {
         const [genRes, imgRes] = await Promise.all([
-            fetch('/api/generals'),
+            fetch('/api/generals?demo=1'),
             fetch('/api/images').catch(() => null)
         ]);
         allGenerals = await genRes.json();

@@ -4,20 +4,73 @@ const router = express.Router();
 const { publicPath, pool, requireAdmin, getAllCustomImages, escapeHtml } = require('../db');
 
 // ==========================================
+// TỪ ĐIỂN TỰ ĐỘNG GẮN LINK THUẬT NGỮ (AUTO-LINK)
+// ==========================================
+const GLOSSARY_TERMS = [
+  // Lá bài (trỏ về trang chi tiết bài đánh)
+  { term: '[Vô Giải Khả Kích]', href: '/bai-danh/chi-tiet', type: 'card', title: 'Xem chi tiết lá bài Vô Giải Khả Kích' },
+  { term: '[Thanh Long Yển Nguyệt Đao]', href: '/bai-danh/chi-tiet', type: 'card', title: 'Xem chi tiết Thanh Long Yển Nguyệt Đao' },
+  { term: '[Sát]', href: '/bai-danh/chi-tiet', type: 'card', title: 'Xem chi tiết lá bài Sát' },
+  { term: '[Thiểm]', href: '/bai-danh/chi-tiet', type: 'card', title: 'Xem chi tiết lá bài Thiểm' },
+  { term: '[Đào]', href: '/bai-danh/chi-tiet', type: 'card', title: 'Xem chi tiết lá bài Đào' },
+  { term: '[Tửu]', href: '/bai-danh/chi-tiet', type: 'card', title: 'Xem chi tiết lá bài Tửu' },
+
+  // Thuật ngữ & giai đoạn (trỏ về trang Thuật ngữ / Luật chơi)
+  { term: 'Giai đoạn chuẩn bị', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giai đoạn chuẩn bị' },
+  { term: 'Giai đoạn phán định', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giai đoạn phán định' },
+  { term: 'Giai đoạn rút bài', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giai đoạn rút bài' },
+  { term: 'Giai đoạn hành động', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giai đoạn hành động' },
+  { term: 'Giai đoạn bỏ bài', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giai đoạn bỏ bài' },
+  { term: 'Giai đoạn kết thúc', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giai đoạn kết thúc' },
+  { term: 'Giới hạn sinh lực', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Giới hạn sinh lực' },
+  { term: 'Tỏa định kĩ', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Tỏa định kĩ' },
+  { term: 'Tỏa định kỹ', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Tỏa định kỹ' },
+  { term: 'chồng bài bỏ', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Chồng bài bỏ' },
+  { term: 'Hấp hối', href: '/rule', type: 'rule', title: 'Xem thuật ngữ Hấp hối' }
+].sort((a, b) => b.term.length - a.term.length);
+
+function escapeRegex(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function linkifyTermsServer(rawText) {
+  const safe = escapeHtml(rawText || '');
+  if (!safe || !GLOSSARY_TERMS.length) return safe;
+  const termMap = new Map(GLOSSARY_TERMS.map(t => [t.term.toLowerCase(), t]));
+  const pattern = new RegExp(`(${GLOSSARY_TERMS.map(t => escapeRegex(escapeHtml(t.term))).join('|')})`, 'gi');
+  return safe.replace(pattern, (match) => {
+    const info = termMap.get(match.toLowerCase());
+    if (!info) return match;
+    const cls = info.type === 'card' ? 'wiki-term-link wiki-term-card' : 'wiki-term-link wiki-term-rule';
+    return `<a href="${escapeHtml(info.href)}" class="${cls}" title="${escapeHtml(info.title)}">${match}</a>`;
+  });
+}
+
+// ==========================================
 // DỮ LIỆU & BẢNG GENERALS (NEON DB CRUD)
 // ==========================================
 const rollGenerals = [
-  { id: "quan_ninh", name: "Quản Ninh", title: "Tích Cảnh Quy Nguyên", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Độn Thế", desc: "Mỗi lượt một lần, bạn có thể xem như sử dụng hoặc đánh ra một thẻ [Sát] phổ thông, [Thiểm], [Đào] hoặc [Tửu]. Sau đó khi người chơi đang có lượt gây sát thương lần tiếp theo, bạn lựa chọn hai hạng mục: \n1. Chặn sát thương này, lựa chọn một kỹ năng có chứa “Nhân, Nghĩa, Lễ, Trí, Tín” trong tên kỹ năng, lệnh người đó nhận lấy;\n2. Mất 1 giới hạn sinh lực đồng thời rút X thẻ bài (X là số lần bạn đã chọn mục số 3);\n3. Xóa bỏ tên thẻ bài mà bạn vừa xem như sử dụng." }] },
-  { id: "chung_diem", name: "Chung Diễm", title: "Thông Tuệ Hoàng Nhã", kingdom: "Tấn", bg_color: "#5c2d91", version: "", faq: [], skillPool: [{ name: "Bác Lãm", desc: "Khi bắt đầu giai đoạn hành động hoặc Một lần trong giai đoạn hành động của người khác, người chơi đang có lượt có thể mất 1 sinh lực (nếu người đang có lượt là bạn thì không cần mất sinh lực), lệnh bạn chọn 1 trong 3 kỹ năng có mô tả “Một lần trong giai đoạn hành động”, người đang có lượt xem như sở hữu kỹ năng này." }] },
-  { id: "than_ton_quyen", name: "Thần Tôn Quyền", title: "Tọa Đoạn Đông Nam", kingdom: "Thần", bg_color: "#cc9900", version: "", faq: [], skillPool: [{ name: "Ngự Hành", desc: "Tỏa định kĩ Đầu lượt bạn bỏ tùy ý bài có chất khác nhau, ngẫu nhiên thu được lượng kỹ năng tương ứng của thế lực Ngô. Kết thúc lượt, bạn mất toàn bộ kỹ năng đã nhận bằng cách này, sau đó rút lượng bài tương đương." }] },
-  { id: "tran_tho", name: "Trần Thọ", title: "Uyên Văn Thành Chương", kingdom: "Thục", bg_color: "#b31d1d", version: "", faq: [], skillPool: [{ name: "Điểm Mặc", desc: "Giai đoạn chuẩn bị hoặc sau khi bạn nhận sát thương lần đầu mỗi lượt, bạn có thể xem 2 kỹ năng cho phép chuyển hóa bài, lựa chọn thu lấy 1 trong số đó (tối đa sở hữu 4 kỹ năng) hoặc thay thế một kỹ năng đã thu bằng cách này, sau đó rút 4-X lá bài (X là số kỹ năng đang có bằng cách này)." }] },
-  { id: "quan_ninh_thuc", name: "Quan Ninh", title: "Thừa Nghĩa Bỉnh Văn", kingdom: "Thục", bg_color: "#b31d1d", version: "", faq: [], skillPool: [{ name: "Long Tụng", desc: "Khi mở đầu giai đoạn hành động, bạn có thể: \n1. Giao cho một người chơi khác một thẻ sắc Đỏ; \n2. Thu lấy của người chơi khác một thẻ sắc Đỏ. \nSau đó giai đoạn hiện tại bạn nhận được một kỹ năng có thời điểm phát động trong Giai đoạn hành động (ưu tiên nhận được kỹ năng của người này, chỉ được phát động một lần)." }] },
-  { id: "hua_thieu", name: "Hứa Thiệu", title: "Thức Nhân Độc Tâm", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Bình Tài", desc: "Bạn có thể phát động “Bình Tài” vào những thời điểm sau: \nGiai đoạn hành động giới hạn một lần. \nKhi mở đầu giai đoạn kết thúc; \nSau khi bạn nhận sát thương;\nBạn có thể phát động kỹ năng của bài võ tướng xuất hiện ngẫu nhiên (3 lá trong những võ tướng bạn đã sở hữu) vào những thời điểm này, bạn lựa chọn một võ tướng trong đó và phát động kỹ năng của nó. Mỗi kỹ năng chỉ phát động một lần." }] },
-  { id: "tu_ma_su", name: "Tư Mã Sư", title: "Duy Kỉ Thành Vụ", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", faq: [], skillPool: [{ name: "Tán Sĩ", desc: "Khi mở đầu trò chơi, bạn đem ngẫu nhiên mỗi điểm số một thẻ bài trong chồng bài ký hiệu là [Tử Sĩ]. Khi kết thúc mỗi lượt, nếu lượt hiện tại có thẻ [Tử Sĩ] tiến vào chồng bài bỏ không phải do bạn sử dụng hoặc đánh ra, bạn thu lấy những thẻ bài này trong chồng bài bỏ. Bạn sử dụng [Tử Sĩ] không thể bị hưởng ứng." }] },
-  { id: "nam_hoa_lao_tien", name: "Nam Hoa Lão Tiên", title: "Tiêu Diêu Tiên Du", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Thiên Thư", desc: "Tỏa định kĩ Khi bắt đầu trò chơi, giai đoạn hành động và giai đoạn kết thúc của bạn, bạn viết 1 cuốn [Thiên Thư] (mỗi [Thiên Thư] đều có 2 phần nguyên nhân và hệ quả đồng thời sau khi phát động 2 lần thì mất [Thiên Thư] đó)." }] },
-  { id: "than_tao_phi", name: "Thần Tào Phi", title: "Nguyệt Hối Thư Luân Hồi", kingdom: "Thần", bg_color: "#cc9900", version: "", faq: [], skillPool: [{ name: "Khắc Danh", desc: "Sau khi bạn nhận sát thương từ người khác, nếu trên võ tướng của họ có kỹ năng có thời điểm tương ứng, bạn có thể phát động kỹ năng này, nếu không bạn có thể phát động một kỹ năng ngẫu nhiên của một võ tướng họ Tào có thời điểm tương ứng. \nSau khi bạn gây sát thương cho người khác, sau khi họ phát động kỹ năng lần kế tiếp ở trong giai đoạn chuẩn bị, giai đoạn kết thúc hoặc giai đoạn hành động của họ, nếu họ vì những kỹ năng này mà rút hoặc sử dụng bài, bạn có thể rút lượng bài cùng tên tương đương (tối đa rút được 5 thẻ bài)." }] },
-  { id: "tao_thuc", name: "Tào Thực", title: "Sấu Luật Thành Chương", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", faq: [], skillPool: [{ name: "Nhạc Phú", desc: "Cứ sau mỗi lần bạn kết toán sử dụng hoặc đánh ra hai lá bài: Nếu là hai thẻ [Phú] có chứa tên bài giống nhau, bạn thu lấy từ chồng bài những tên bài có trong hai thẻ [Phú] này mỗi tên một thẻ bài, đồng thời đánh tiêu ký [Phú].\nNếu không, bạn lựa chọn tùy ý bài trên tay để thêm tiêu ký [Phú] hoặc thay thế tên bài thẻ [Phú] đã có." }] }
+  { id: "quan_ninh", name: "Quản Ninh", title: "Tích Cảnh Quy Nguyên", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Độn Thế", showOnSkillPage: true, desc: "Mỗi lượt một lần, bạn có thể xem như sử dụng hoặc đánh ra một thẻ [Sát] phổ thông, [Thiểm], [Đào] hoặc [Tửu]. Sau đó khi người chơi đang có lượt gây sát thương lần tiếp theo, bạn lựa chọn hai hạng mục: \n1. Chặn sát thương này, lựa chọn một kỹ năng có chứa “Nhân, Nghĩa, Lễ, Trí, Tín” trong tên kỹ năng, lệnh người đó nhận lấy;\n2. Mất 1 giới hạn sinh lực đồng thời rút X thẻ bài (X là số lần bạn đã chọn mục số 3);\n3. Xóa bỏ tên thẻ bài mà bạn vừa xem như sử dụng." }] },
+  { id: "chung_diem", name: "Chung Diễm", title: "Thông Tuệ Hoàng Nhã", kingdom: "Tấn", bg_color: "#5c2d91", version: "", faq: [], skillPool: [{ name: "Bác Lãm", showOnSkillPage: true, desc: "Khi bắt đầu giai đoạn hành động hoặc Một lần trong giai đoạn hành động của người khác, người chơi đang có lượt có thể mất 1 sinh lực (nếu người đang có lượt là bạn thì không cần mất sinh lực), lệnh bạn chọn 1 trong 3 kỹ năng có mô tả “Một lần trong giai đoạn hành động”, người đang có lượt xem như sở hữu kỹ năng này." }] },
+  { id: "than_ton_quyen", name: "Thần Tôn Quyền", title: "Tọa Đoạn Đông Nam", kingdom: "Thần", bg_color: "#cc9900", version: "", faq: [], skillPool: [{ name: "Ngự Hành", showOnSkillPage: true, desc: "Tỏa định kĩ Đầu lượt bạn bỏ tùy ý bài có chất khác nhau, ngẫu nhiên thu được lượng kỹ năng tương ứng của thế lực Ngô. Kết thúc lượt, bạn mất toàn bộ kỹ năng đã nhận bằng cách này, sau đó rút lượng bài tương đương." }] },
+  { id: "tran_tho", name: "Trần Thọ", title: "Uyên Văn Thành Chương", kingdom: "Thục", bg_color: "#b31d1d", version: "", faq: [], skillPool: [{ name: "Điểm Mặc", showOnSkillPage: true, desc: "Giai đoạn chuẩn bị hoặc sau khi bạn nhận sát thương lần đầu mỗi lượt, bạn có thể xem 2 kỹ năng cho phép chuyển hóa bài, lựa chọn thu lấy 1 trong số đó (tối đa sở hữu 4 kỹ năng) hoặc thay thế một kỹ năng đã thu bằng cách này, sau đó rút 4-X lá bài (X là số kỹ năng đang có bằng cách này)." }] },
+  { id: "quan_ninh_thuc", name: "Quan Ninh", title: "Thừa Nghĩa Bỉnh Văn", kingdom: "Thục", bg_color: "#b31d1d", version: "", faq: [], skillPool: [{ name: "Long Tụng", showOnSkillPage: true, desc: "Khi mở đầu giai đoạn hành động, bạn có thể: \n1. Giao cho một người chơi khác một thẻ sắc Đỏ; \n2. Thu lấy của người chơi khác một thẻ sắc Đỏ. \nSau đó giai đoạn hiện tại bạn nhận được một kỹ năng có thời điểm phát động trong Giai đoạn hành động (ưu tiên nhận được kỹ năng của người này, chỉ được phát động một lần)." }] },
+  { id: "hua_thieu", name: "Hứa Thiệu", title: "Thức Nhân Độc Tâm", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Bình Tài", showOnSkillPage: true, desc: "Bạn có thể phát động “Bình Tài” vào những thời điểm sau: \nGiai đoạn hành động giới hạn một lần. \nKhi mở đầu giai đoạn kết thúc; \nSau khi bạn nhận sát thương;\nBạn có thể phát động kỹ năng của bài võ tướng xuất hiện ngẫu nhiên (3 lá trong những võ tướng bạn đã sở hữu) vào những thời điểm này, bạn lựa chọn một võ tướng trong đó và phát động kỹ năng của nó. Mỗi kỹ năng chỉ phát động một lần." }] },
+  { id: "tu_ma_su", name: "Tư Mã Sư", title: "Duy Kỉ Thành Vụ", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", faq: [], skillPool: [{ name: "Tán Sĩ", showOnSkillPage: true, desc: "Khi mở đầu trò chơi, bạn đem ngẫu nhiên mỗi điểm số một thẻ bài trong chồng bài ký hiệu là [Tử Sĩ]. Khi kết thúc mỗi lượt, nếu lượt hiện tại có thẻ [Tử Sĩ] tiến vào chồng bài bỏ không phải do bạn sử dụng hoặc đánh ra, bạn thu lấy những thẻ bài này trong chồng bài bỏ. Bạn sử dụng [Tử Sĩ] không thể bị hưởng ứng." }] },
+  { id: "nam_hoa_lao_tien", name: "Nam Hoa Lão Tiên", title: "Tiêu Diêu Tiên Du", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Thiên Thư", showOnSkillPage: true, desc: "Tỏa định kĩ Khi bắt đầu trò chơi, giai đoạn hành động và giai đoạn kết thúc của bạn, bạn viết 1 cuốn [Thiên Thư] (mỗi [Thiên Thư] đều có 2 phần nguyên nhân và hệ quả đồng thời sau khi phát động 2 lần thì mất [Thiên Thư] đó)." }] },
+  { id: "than_tao_phi", name: "Thần Tào Phi", title: "Nguyệt Hối Thư Luân Hồi", kingdom: "Thần", bg_color: "#cc9900", version: "", faq: [], skillPool: [{ name: "Khắc Danh", showOnSkillPage: true, desc: "Sau khi bạn nhận sát thương từ người khác, nếu trên võ tướng của họ có kỹ năng có thời điểm tương ứng, bạn có thể phát động kỹ năng này, nếu không bạn có thể phát động một kỹ năng ngẫu nhiên của một võ tướng họ Tào có thời điểm tương ứng. \nSau khi bạn gây sát thương cho người khác, sau khi họ phát động kỹ năng lần kế tiếp ở trong giai đoạn chuẩn bị, giai đoạn kết thúc hoặc giai đoạn hành động của họ, nếu họ vì những kỹ năng này mà rút hoặc sử dụng bài, bạn có thể rút lượng bài cùng tên tương đương (tối đa rút được 5 thẻ bài)." }] },
+  { id: "tao_thuc", name: "Tào Thực", title: "Sấu Luật Thành Chương", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", faq: [], skillPool: [{ name: "Nhạc Phú", showOnSkillPage: true, desc: "Cứ sau mỗi lần bạn kết toán sử dụng hoặc đánh ra hai lá bài: Nếu là hai thẻ [Phú] có chứa tên bài giống nhau, bạn thu lấy từ chồng bài những tên bài có trong hai thẻ [Phú] này mỗi tên một thẻ bài, đồng thời đánh tiêu ký [Phú].\nNếu không, bạn lựa chọn tùy ý bài trên tay để thêm tiêu ký [Phú] hoặc thay thế tên bài thẻ [Phú] đã có." }] }
 ];
+
+const STARTER_DEMO_IDS = new Set(rollGenerals.map(g => g.id));
+
+function isSkillShownOnDemoPage(generalId, skill) {
+  if (skill && typeof skill.showOnSkillPage === 'boolean') {
+    return skill.showOnSkillPage;
+  }
+  // Tương thích dữ liệu cũ: 10 tướng demo ban đầu mặc định vẫn hiện ở trang /ky-nang cho tới khi Admin bỏ tick
+  return STARTER_DEMO_IDS.has(generalId);
+}
 
 async function ensureGeneralsTable() {
   if (!pool) return;
@@ -54,13 +107,18 @@ async function ensureGeneralsTable() {
 }
 
 function mapGeneralRow(row) {
+  const skills = Array.isArray(row.skill_pool) ? row.skill_pool : [];
   return {
     id: row.id,
     name: row.name,
     title: row.title || '',
     kingdom: row.kingdom,
     bg_color: row.bg_color || '#4a4a4a',
-    skillPool: Array.isArray(row.skill_pool) ? row.skill_pool : [],
+    skillPool: skills.map(s => ({
+      name: s.name || '',
+      desc: s.desc || '',
+      showOnSkillPage: isSkillShownOnDemoPage(row.id, s)
+    })),
     version: row.version || '',
     faq: Array.isArray(row.faq) ? row.faq : []
   };
@@ -82,7 +140,7 @@ router.get('/tuong/phien-ban', (req, res) => {
   res.sendFile(path.join(publicPath, 'versions.html'));
 });
 
-// Trang chi tiết từng tướng (SSR SEO + dark-gold + CRUD kỹ năng + bảng Q&A)
+// Trang chi tiết từng tướng (SSR SEO + dark-gold + auto-link thuật ngữ + chọn hiện ở /ky-nang + CRUD kỹ năng + bảng Q&A)
 router.get('/tuong/:id', async (req, res) => {
   const targetId = req.params.id;
   try {
@@ -107,7 +165,7 @@ router.get('/tuong/:id', async (req, res) => {
         <body style="margin:0;text-align:center;">
           <div style="padding:60px 16px;">
             <h1>Không tìm thấy võ tướng</h1>
-            <p><a href="/ky-nang" style="color:#ffcc00;">Quay lại trang Kỹ năng</a> | <a href="/" style="color:#ffcc00;">Về Trang chủ</a></p>
+            <p><a href="/tuong/phien-ban" style="color:#ffcc00;">Xem danh sách Tướng</a> | <a href="/" style="color:#ffcc00;">Về Trang chủ</a></p>
           </div>
           <script src="/navbar.js"></script>
         </body>
@@ -128,13 +186,16 @@ router.get('/tuong/:id', async (req, res) => {
       ? skillList.map((s, idx) => `
           <div class="gd-skill-card">
             <div class="gd-skill-head">
-              <h3>${escapeHtml(s.name)}</h3>
+              <div class="gd-skill-title-wrap">
+                <h3>${escapeHtml(s.name)}</h3>
+                ${s.showOnSkillPage ? '<span class="demo-badge admin-only-inline" style="display:none;">🔮 Hiện ở /ky-nang</span>' : ''}
+              </div>
               <div class="gd-skill-actions admin-only-flex" style="display:none;">
                 <button type="button" class="qa-btn" onclick="openEditSkill(${idx})">Sửa</button>
                 <button type="button" class="qa-btn qa-btn-del" onclick="deleteSkill(${idx})">Xóa</button>
               </div>
             </div>
-            <p>${escapeHtml(s.desc || 'Chưa có mô tả kỹ năng.')}</p>
+            <p>${linkifyTermsServer(s.desc || 'Chưa có mô tả kỹ năng.')}</p>
           </div>
         `).join('')
       : '<p style="color:#9e8e80;">Chưa có kỹ năng.</p>';
@@ -150,8 +211,8 @@ router.get('/tuong/:id', async (req, res) => {
     const faqRowsHtml = faqList.length
       ? faqList.map((item, idx) => `
           <tr>
-            <td class="qa-col-q">${escapeHtml(item.q)}</td>
-            <td class="qa-col-a">${escapeHtml(item.a)}</td>
+            <td class="qa-col-q">${linkifyTermsServer(item.q)}</td>
+            <td class="qa-col-a">${linkifyTermsServer(item.a)}</td>
             <td class="qa-col-actions admin-only-cell" style="display:none;">
               <button type="button" class="qa-btn qa-btn-del" onclick="deleteFaq(${idx})">Xóa</button>
             </td>
@@ -268,10 +329,27 @@ router.get('/tuong/:id', async (req, res) => {
       flex-wrap: wrap;
     }
 
+    .gd-skill-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .gd-skill-head h3 {
       margin: 0;
       color: #ffcc00;
       font-size: 1.05rem;
+    }
+
+    .demo-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 204, 0, 0.14);
+      border: 1px solid rgba(255, 204, 0, 0.45);
+      color: #ffe27a;
+      font-weight: 600;
     }
 
     .gd-skill-actions {
@@ -285,6 +363,35 @@ router.get('/tuong/:id', async (req, res) => {
       line-height: 1.65;
       color: #ece4da;
       font-size: 14px;
+    }
+
+    /* Tự động gắn link thuật ngữ */
+    .wiki-term-link {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+      font-weight: 600;
+      transition: color 0.15s ease, background 0.15s ease;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .wiki-term-card {
+      color: #fbbf24;
+    }
+
+    .wiki-term-card:hover {
+      color: #fff;
+      background: rgba(251, 191, 36, 0.22);
+    }
+
+    .wiki-term-rule {
+      color: #38bdf8;
+    }
+
+    .wiki-term-rule:hover {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.22);
     }
 
     .gd-panel {
@@ -336,7 +443,36 @@ router.get('/tuong/:id', async (req, res) => {
       margin-bottom: 8px;
     }
 
-    .qa-add-form input,
+    .qa-form-hint {
+      font-size: 11.5px;
+      color: #a69282;
+      margin: -4px 0 10px 0;
+      line-height: 1.45;
+    }
+
+    .demo-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 12px 0;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #16110f;
+      border: 1px solid #3d302a;
+      color: #ffe27a;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .demo-check-label input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: #ffcc00;
+      transform: scale(1.1);
+    }
+
+    .qa-add-form input[type="text"],
     .qa-add-form textarea {
       width: 100%;
       box-sizing: border-box;
@@ -469,6 +605,11 @@ router.get('/tuong/:id', async (req, res) => {
           <div id="skillFormLabel" class="qa-form-label">Thêm kỹ năng mới</div>
           <input type="text" id="skillNameInput" required placeholder="Tên kỹ năng (VD: Ngự Hành)">
           <textarea id="skillDescInput" placeholder="Mô tả kỹ năng (có thể xuống dòng)..."></textarea>
+          <p class="qa-form-hint">💡 Các thuật ngữ như <span style="color:#fbbf24;">[Sát], [Thiểm], [Đào], [Tửu], [Vô Giải Khả Kích]</span> hoặc <span style="color:#38bdf8;">Giai đoạn hành động, Tỏa định kĩ, Giới hạn sinh lực...</span> sẽ tự động biến thành đường link khi lưu.</p>
+          <label class="demo-check-label">
+            <input type="checkbox" id="skillShowOnDemoInput">
+            <span>🔮 Hiển thị kỹ năng này bên trang Kỹ năng (demo)</span>
+          </label>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
             <button type="button" class="filter-btn" onclick="closeSkillForm()">Hủy</button>
             <button type="submit" id="saveSkillBtn" class="qa-btn" style="font-weight:bold;">Lưu kỹ năng</button>
@@ -521,6 +662,7 @@ router.get('/tuong/:id', async (req, res) => {
 
   <script>
     const GENERAL_ID = ${JSON.stringify(general.id)};
+    const GLOSSARY_TERMS = ${JSON.stringify(GLOSSARY_TERMS)};
     let currentSkills = ${JSON.stringify(skillList)};
     let currentFaq = ${JSON.stringify(faqList)};
     let editingSkillIndex = -1;
@@ -535,6 +677,23 @@ router.get('/tuong/:id', async (req, res) => {
         .replace(/'/g, '&#39;');
     }
 
+    function escapeRegex(s) {
+      return String(s).replace(/[.*+?^\\x24{}()|[\\]\\\\]/g, '\\\\$&');
+    }
+
+    function linkifyTerms(rawText) {
+      const safe = esc(rawText || '');
+      if (!safe || !GLOSSARY_TERMS.length) return safe;
+      const termMap = new Map(GLOSSARY_TERMS.map(t => [t.term.toLowerCase(), t]));
+      const pattern = new RegExp('(' + GLOSSARY_TERMS.map(t => escapeRegex(esc(t.term))).join('|') + ')', 'gi');
+      return safe.replace(pattern, function(match) {
+        const info = termMap.get(match.toLowerCase());
+        if (!info) return match;
+        const cls = info.type === 'card' ? 'wiki-term-link wiki-term-card' : 'wiki-term-link wiki-term-rule';
+        return '<a href="' + esc(info.href) + '" class="' + cls + '" title="' + esc(info.title) + '">' + match + '</a>';
+      });
+    }
+
     function updateAdminUi() {
       const authBtn = document.getElementById('adminAuthBtn');
       if (authBtn) authBtn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
@@ -547,6 +706,9 @@ router.get('/tuong/:id', async (req, res) => {
       });
       document.querySelectorAll('.admin-only-flex').forEach(el => {
         el.style.display = isAdmin ? 'flex' : 'none';
+      });
+      document.querySelectorAll('.admin-only-inline').forEach(el => {
+        el.style.display = isAdmin ? 'inline-block' : 'none';
       });
       if (!isAdmin) {
         closeSkillForm();
@@ -564,13 +726,16 @@ router.get('/tuong/:id', async (req, res) => {
       wrap.innerHTML = currentSkills.map((s, idx) =>
         '<div class="gd-skill-card">' +
           '<div class="gd-skill-head">' +
-            '<h3>' + esc(s.name) + '</h3>' +
+            '<div class="gd-skill-title-wrap">' +
+              '<h3>' + esc(s.name) + '</h3>' +
+              (s.showOnSkillPage ? '<span class="demo-badge admin-only-inline" style="display:' + (isAdmin ? 'inline-block' : 'none') + ';">🔮 Hiện ở /ky-nang</span>' : '') +
+            '</div>' +
             '<div class="gd-skill-actions admin-only-flex" style="display:' + (isAdmin ? 'flex' : 'none') + ';">' +
               '<button type="button" class="qa-btn" onclick="openEditSkill(' + idx + ')">Sửa</button>' +
               '<button type="button" class="qa-btn qa-btn-del" onclick="deleteSkill(' + idx + ')">Xóa</button>' +
             '</div>' +
           '</div>' +
-          '<p>' + esc(s.desc || 'Chưa có mô tả kỹ năng.') + '</p>' +
+          '<p>' + linkifyTerms(s.desc || 'Chưa có mô tả kỹ năng.') + '</p>' +
         '</div>'
       ).join('');
     }
@@ -583,8 +748,8 @@ router.get('/tuong/:id', async (req, res) => {
       }
       tbody.innerHTML = currentFaq.map((item, idx) =>
         '<tr>' +
-          '<td class="qa-col-q">' + esc(item.q) + '</td>' +
-          '<td class="qa-col-a">' + esc(item.a) + '</td>' +
+          '<td class="qa-col-q">' + linkifyTerms(item.q) + '</td>' +
+          '<td class="qa-col-a">' + linkifyTerms(item.a) + '</td>' +
           '<td class="qa-col-actions admin-only-cell" style="display:' + (isAdmin ? '' : 'none') + ';">' +
             '<button type="button" class="qa-btn qa-btn-del" onclick="deleteFaq(' + idx + ')">Xóa</button>' +
           '</td>' +
@@ -640,6 +805,7 @@ router.get('/tuong/:id', async (req, res) => {
       document.getElementById('skillFormLabel').innerText = 'Thêm kỹ năng mới';
       document.getElementById('skillNameInput').value = '';
       document.getElementById('skillDescInput').value = '';
+      document.getElementById('skillShowOnDemoInput').checked = false;
       document.getElementById('skillEditorForm').classList.add('open');
       document.getElementById('skillNameInput').focus();
     }
@@ -651,6 +817,7 @@ router.get('/tuong/:id', async (req, res) => {
       document.getElementById('skillFormLabel').innerText = 'Chỉnh sửa kỹ năng: ' + (target.name || '');
       document.getElementById('skillNameInput').value = target.name || '';
       document.getElementById('skillDescInput').value = target.desc || '';
+      document.getElementById('skillShowOnDemoInput').checked = Boolean(target.showOnSkillPage);
       document.getElementById('skillEditorForm').classList.add('open');
       document.getElementById('skillNameInput').focus();
     }
@@ -685,6 +852,7 @@ router.get('/tuong/:id', async (req, res) => {
       if (!isAdmin) return;
       const name = document.getElementById('skillNameInput').value.trim();
       const desc = document.getElementById('skillDescInput').value.trim();
+      const showOnSkillPage = Boolean(document.getElementById('skillShowOnDemoInput').checked);
       if (!name) return;
 
       const btn = document.getElementById('saveSkillBtn');
@@ -692,10 +860,11 @@ router.get('/tuong/:id', async (req, res) => {
       btn.innerText = 'Đang lưu...';
 
       const nextSkills = currentSkills.slice();
+      const payload = { name, desc, showOnSkillPage };
       if (editingSkillIndex >= 0 && editingSkillIndex < nextSkills.length) {
-        nextSkills[editingSkillIndex] = { name, desc };
+        nextSkills[editingSkillIndex] = payload;
       } else {
-        nextSkills.push({ name, desc });
+        nextSkills.push(payload);
       }
 
       const ok = await saveSkillsList(nextSkills);
@@ -769,14 +938,26 @@ router.get('/tuong/:id', async (req, res) => {
 
 // API CRUD tướng
 router.get('/api/generals', async (req, res) => {
-  if (!pool) return res.json(rollGenerals);
+  const onlyDemo = req.query.demo === '1' || req.query.demo === 'true';
+
+  function formatList(list) {
+    if (!onlyDemo) return list;
+    return list
+      .map(g => ({
+        ...g,
+        skillPool: (g.skillPool || []).filter(s => Boolean(s.showOnSkillPage))
+      }))
+      .filter(g => g.skillPool.length > 0);
+  }
+
+  if (!pool) return res.json(formatList(rollGenerals));
   try {
     await ensureGeneralsTable();
     const result = await pool.query('SELECT * FROM generals ORDER BY sort_order ASC, name ASC');
-    res.json(result.rows.map(mapGeneralRow));
+    res.json(formatList(result.rows.map(mapGeneralRow)));
   } catch (err) {
     console.error('Lỗi tải danh sách tướng từ DB:', err.message);
-    res.json(rollGenerals);
+    res.json(formatList(rollGenerals));
   }
 });
 
@@ -791,7 +972,8 @@ router.post('/api/generals', requireAdmin, async (req, res) => {
     const cleanSkills = Array.isArray(skillPool)
       ? skillPool.filter(s => s && s.name && s.name.trim()).map(s => ({
           name: s.name.trim(),
-          desc: (s.desc || '').trim()
+          desc: (s.desc || '').trim(),
+          showOnSkillPage: Boolean(s.showOnSkillPage)
         }))
       : [];
 
@@ -822,7 +1004,8 @@ router.put('/api/generals/:id', requireAdmin, async (req, res) => {
     const cleanSkills = Array.isArray(skillPool)
       ? skillPool.filter(s => s && s.name && s.name.trim()).map(s => ({
           name: s.name.trim(),
-          desc: (s.desc || '').trim()
+          desc: (s.desc || '').trim(),
+          showOnSkillPage: typeof s.showOnSkillPage === 'boolean' ? s.showOnSkillPage : STARTER_DEMO_IDS.has(targetId)
         }))
       : [];
 
@@ -857,7 +1040,11 @@ router.put('/api/generals/:id/skills', requireAdmin, async (req, res) => {
     const cleanSkills = Array.isArray(rawSkills)
       ? rawSkills
           .filter(s => s && s.name && String(s.name).trim())
-          .map(s => ({ name: String(s.name).trim(), desc: String(s.desc || '').trim() }))
+          .map(s => ({
+            name: String(s.name).trim(),
+            desc: String(s.desc || '').trim(),
+            showOnSkillPage: Boolean(s.showOnSkillPage)
+          }))
       : [];
 
     const result = await pool.query(
