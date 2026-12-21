@@ -7,16 +7,16 @@ const { publicPath, pool, requireAdmin, getAllCustomImages, escapeHtml } = requi
 // DỮ LIỆU & BẢNG GENERALS (NEON DB CRUD)
 // ==========================================
 const rollGenerals = [
-  { id: "quan_ninh", name: "Quản Ninh", title: "Tích Cảnh Quy Nguyên", kingdom: "Quần", bg_color: "#4a4a4a", version: "", skillPool: [{ name: "Độn Thế", desc: "Mỗi lượt một lần, bạn có thể xem như sử dụng hoặc đánh ra một thẻ [Sát] phổ thông, [Thiểm], [Đào] hoặc [Tửu]. Sau đó khi người chơi đang có lượt gây sát thương lần tiếp theo, bạn lựa chọn hai hạng mục: \n1. Chặn sát thương này, lựa chọn một kỹ năng có chứa “Nhân, Nghĩa, Lễ, Trí, Tín” trong tên kỹ năng, lệnh người đó nhận lấy;\n2. Mất 1 giới hạn sinh lực đồng thời rút X thẻ bài (X là số lần bạn đã chọn mục số 3);\n3. Xóa bỏ tên thẻ bài mà bạn vừa xem như sử dụng." }] },
-  { id: "chung_diem", name: "Chung Diễm", title: "Thông Tuệ Hoàng Nhã", kingdom: "Tấn", bg_color: "#5c2d91", version: "", skillPool: [{ name: "Bác Lãm", desc: "Khi bắt đầu giai đoạn hành động hoặc Một lần trong giai đoạn hành động của người khác, người chơi đang có lượt có thể mất 1 sinh lực (nếu người đang có lượt là bạn thì không cần mất sinh lực), lệnh bạn chọn 1 trong 3 kỹ năng có mô tả “Một lần trong giai đoạn hành động”, người đang có lượt xem như sở hữu kỹ năng này." }] },
-  { id: "than_ton_quyen", name: "Thần Tôn Quyền", title: "Tọa Đoạn Đông Nam", kingdom: "Thần", bg_color: "#cc9900", version: "", skillPool: [{ name: "Ngự Hành", desc: "Tỏa định kĩ Đầu lượt bạn bỏ tùy ý bài có chất khác nhau, ngẫu nhiên thu được lượng kỹ năng tương ứng của thế lực Ngô. Kết thúc lượt, bạn mất toàn bộ kỹ năng đã nhận bằng cách này, sau đó rút lượng bài tương đương." }] },
-  { id: "tran_tho", name: "Trần Thọ", title: "Uyên Văn Thành Chương", kingdom: "Thục", bg_color: "#b31d1d", version: "", skillPool: [{ name: "Điểm Mặc", desc: "Giai đoạn chuẩn bị hoặc sau khi bạn nhận sát thương lần đầu mỗi lượt, bạn có thể xem 2 kỹ năng cho phép chuyển hóa bài, lựa chọn thu lấy 1 trong số đó (tối đa sở hữu 4 kỹ năng) hoặc thay thế một kỹ năng đã thu bằng cách này, sau đó rút 4-X lá bài (X là số kỹ năng đang có bằng cách này)." }] },
-  { id: "quan_ninh_thuc", name: "Quan Ninh", title: "Thừa Nghĩa Bỉnh Văn", kingdom: "Thục", bg_color: "#b31d1d", version: "", skillPool: [{ name: "Long Tụng", desc: "Khi mở đầu giai đoạn hành động, bạn có thể: \n1. Giao cho một người chơi khác một thẻ sắc Đỏ; \n2. Thu lấy của người chơi khác một thẻ sắc Đỏ. \nSau đó giai đoạn hiện tại bạn nhận được một kỹ năng có thời điểm phát động trong Giai đoạn hành động (ưu tiên nhận được kỹ năng của người này, chỉ được phát động một lần)." }] },
-  { id: "hua_thieu", name: "Hứa Thiệu", title: "Thức Nhân Độc Tâm", kingdom: "Quần", bg_color: "#4a4a4a", version: "", skillPool: [{ name: "Bình Tài", desc: "Bạn có thể phát động “Bình Tài” vào những thời điểm sau: \nGiai đoạn hành động giới hạn một lần. \nKhi mở đầu giai đoạn kết thúc; \nSau khi bạn nhận sát thương;\nBạn có thể phát động kỹ năng của bài võ tướng xuất hiện ngẫu nhiên (3 lá trong những võ tướng bạn đã sở hữu) vào những thời điểm này, bạn lựa chọn một võ tướng trong đó và phát động kỹ năng của nó. Mỗi kỹ năng chỉ phát động một lần." }] },
-  { id: "tu_ma_su", name: "Tư Mã Sư", title: "Duy Kỉ Thành Vụ", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", skillPool: [{ name: "Tán Sĩ", desc: "Khi mở đầu trò chơi, bạn đem ngẫu nhiên mỗi điểm số một thẻ bài trong chồng bài ký hiệu là [Tử Sĩ]. Khi kết thúc mỗi lượt, nếu lượt hiện tại có thẻ [Tử Sĩ] tiến vào chồng bài bỏ không phải do bạn sử dụng hoặc đánh ra, bạn thu lấy những thẻ bài này trong chồng bài bỏ. Bạn sử dụng [Tử Sĩ] không thể bị hưởng ứng." }] },
-  { id: "nam_hoa_lao_tien", name: "Nam Hoa Lão Tiên", title: "Tiêu Diêu Tiên Du", kingdom: "Quần", bg_color: "#4a4a4a", version: "", skillPool: [{ name: "Thiên Thư", desc: "Tỏa định kĩ Khi bắt đầu trò chơi, giai đoạn hành động và giai đoạn kết thúc của bạn, bạn viết 1 cuốn [Thiên Thư] (mỗi [Thiên Thư] đều có 2 phần nguyên nhân và hệ quả đồng thời sau khi phát động 2 lần thì mất [Thiên Thư] đó)." }] },
-  { id: "than_tao_phi", name: "Thần Tào Phi", title: "Nguyệt Hối Thư Luân Hồi", kingdom: "Thần", bg_color: "#cc9900", version: "", skillPool: [{ name: "Khắc Danh", desc: "Sau khi bạn nhận sát thương từ người khác, nếu trên võ tướng của họ có kỹ năng có thời điểm tương ứng, bạn có thể phát động kỹ năng này, nếu không bạn có thể phát động một kỹ năng ngẫu nhiên của một võ tướng họ Tào có thời điểm tương ứng. \nSau khi bạn gây sát thương cho người khác, sau khi họ phát động kỹ năng lần kế tiếp ở trong giai đoạn chuẩn bị, giai đoạn kết thúc hoặc giai đoạn hành động của họ, nếu họ vì những kỹ năng này mà rút hoặc sử dụng bài, bạn có thể rút lượng bài cùng tên tương đương (tối đa rút được 5 thẻ bài)." }] },
-  { id: "tao_thuc", name: "Tào Thực", title: "Sấu Luật Thành Chương", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", skillPool: [{ name: "Nhạc Phú", desc: "Cứ sau mỗi lần bạn kết toán sử dụng hoặc đánh ra hai lá bài: Nếu là hai thẻ [Phú] có chứa tên bài giống nhau, bạn thu lấy từ chồng bài những tên bài có trong hai thẻ [Phú] này mỗi tên một thẻ bài, đồng thời đánh tiêu ký [Phú].\nNếu không, bạn lựa chọn tùy ý bài trên tay để thêm tiêu ký [Phú] hoặc thay thế tên bài thẻ [Phú] đã có." }] }
+  { id: "quan_ninh", name: "Quản Ninh", title: "Tích Cảnh Quy Nguyên", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Độn Thế", desc: "Mỗi lượt một lần, bạn có thể xem như sử dụng hoặc đánh ra một thẻ [Sát] phổ thông, [Thiểm], [Đào] hoặc [Tửu]. Sau đó khi người chơi đang có lượt gây sát thương lần tiếp theo, bạn lựa chọn hai hạng mục: \n1. Chặn sát thương này, lựa chọn một kỹ năng có chứa “Nhân, Nghĩa, Lễ, Trí, Tín” trong tên kỹ năng, lệnh người đó nhận lấy;\n2. Mất 1 giới hạn sinh lực đồng thời rút X thẻ bài (X là số lần bạn đã chọn mục số 3);\n3. Xóa bỏ tên thẻ bài mà bạn vừa xem như sử dụng." }] },
+  { id: "chung_diem", name: "Chung Diễm", title: "Thông Tuệ Hoàng Nhã", kingdom: "Tấn", bg_color: "#5c2d91", version: "", faq: [], skillPool: [{ name: "Bác Lãm", desc: "Khi bắt đầu giai đoạn hành động hoặc Một lần trong giai đoạn hành động của người khác, người chơi đang có lượt có thể mất 1 sinh lực (nếu người đang có lượt là bạn thì không cần mất sinh lực), lệnh bạn chọn 1 trong 3 kỹ năng có mô tả “Một lần trong giai đoạn hành động”, người đang có lượt xem như sở hữu kỹ năng này." }] },
+  { id: "than_ton_quyen", name: "Thần Tôn Quyền", title: "Tọa Đoạn Đông Nam", kingdom: "Thần", bg_color: "#cc9900", version: "", faq: [], skillPool: [{ name: "Ngự Hành", desc: "Tỏa định kĩ Đầu lượt bạn bỏ tùy ý bài có chất khác nhau, ngẫu nhiên thu được lượng kỹ năng tương ứng của thế lực Ngô. Kết thúc lượt, bạn mất toàn bộ kỹ năng đã nhận bằng cách này, sau đó rút lượng bài tương đương." }] },
+  { id: "tran_tho", name: "Trần Thọ", title: "Uyên Văn Thành Chương", kingdom: "Thục", bg_color: "#b31d1d", version: "", faq: [], skillPool: [{ name: "Điểm Mặc", desc: "Giai đoạn chuẩn bị hoặc sau khi bạn nhận sát thương lần đầu mỗi lượt, bạn có thể xem 2 kỹ năng cho phép chuyển hóa bài, lựa chọn thu lấy 1 trong số đó (tối đa sở hữu 4 kỹ năng) hoặc thay thế một kỹ năng đã thu bằng cách này, sau đó rút 4-X lá bài (X là số kỹ năng đang có bằng cách này)." }] },
+  { id: "quan_ninh_thuc", name: "Quan Ninh", title: "Thừa Nghĩa Bỉnh Văn", kingdom: "Thục", bg_color: "#b31d1d", version: "", faq: [], skillPool: [{ name: "Long Tụng", desc: "Khi mở đầu giai đoạn hành động, bạn có thể: \n1. Giao cho một người chơi khác một thẻ sắc Đỏ; \n2. Thu lấy của người chơi khác một thẻ sắc Đỏ. \nSau đó giai đoạn hiện tại bạn nhận được một kỹ năng có thời điểm phát động trong Giai đoạn hành động (ưu tiên nhận được kỹ năng của người này, chỉ được phát động một lần)." }] },
+  { id: "hua_thieu", name: "Hứa Thiệu", title: "Thức Nhân Độc Tâm", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Bình Tài", desc: "Bạn có thể phát động “Bình Tài” vào những thời điểm sau: \nGiai đoạn hành động giới hạn một lần. \nKhi mở đầu giai đoạn kết thúc; \nSau khi bạn nhận sát thương;\nBạn có thể phát động kỹ năng của bài võ tướng xuất hiện ngẫu nhiên (3 lá trong những võ tướng bạn đã sở hữu) vào những thời điểm này, bạn lựa chọn một võ tướng trong đó và phát động kỹ năng của nó. Mỗi kỹ năng chỉ phát động một lần." }] },
+  { id: "tu_ma_su", name: "Tư Mã Sư", title: "Duy Kỉ Thành Vụ", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", faq: [], skillPool: [{ name: "Tán Sĩ", desc: "Khi mở đầu trò chơi, bạn đem ngẫu nhiên mỗi điểm số một thẻ bài trong chồng bài ký hiệu là [Tử Sĩ]. Khi kết thúc mỗi lượt, nếu lượt hiện tại có thẻ [Tử Sĩ] tiến vào chồng bài bỏ không phải do bạn sử dụng hoặc đánh ra, bạn thu lấy những thẻ bài này trong chồng bài bỏ. Bạn sử dụng [Tử Sĩ] không thể bị hưởng ứng." }] },
+  { id: "nam_hoa_lao_tien", name: "Nam Hoa Lão Tiên", title: "Tiêu Diêu Tiên Du", kingdom: "Quần", bg_color: "#4a4a4a", version: "", faq: [], skillPool: [{ name: "Thiên Thư", desc: "Tỏa định kĩ Khi bắt đầu trò chơi, giai đoạn hành động và giai đoạn kết thúc của bạn, bạn viết 1 cuốn [Thiên Thư] (mỗi [Thiên Thư] đều có 2 phần nguyên nhân và hệ quả đồng thời sau khi phát động 2 lần thì mất [Thiên Thư] đó)." }] },
+  { id: "than_tao_phi", name: "Thần Tào Phi", title: "Nguyệt Hối Thư Luân Hồi", kingdom: "Thần", bg_color: "#cc9900", version: "", faq: [], skillPool: [{ name: "Khắc Danh", desc: "Sau khi bạn nhận sát thương từ người khác, nếu trên võ tướng của họ có kỹ năng có thời điểm tương ứng, bạn có thể phát động kỹ năng này, nếu không bạn có thể phát động một kỹ năng ngẫu nhiên của một võ tướng họ Tào có thời điểm tương ứng. \nSau khi bạn gây sát thương cho người khác, sau khi họ phát động kỹ năng lần kế tiếp ở trong giai đoạn chuẩn bị, giai đoạn kết thúc hoặc giai đoạn hành động của họ, nếu họ vì những kỹ năng này mà rút hoặc sử dụng bài, bạn có thể rút lượng bài cùng tên tương đương (tối đa rút được 5 thẻ bài)." }] },
+  { id: "tao_thuc", name: "Tào Thực", title: "Sấu Luật Thành Chương", kingdom: "Ngụy", bg_color: "#1e3a8a", version: "", faq: [], skillPool: [{ name: "Nhạc Phú", desc: "Cứ sau mỗi lần bạn kết toán sử dụng hoặc đánh ra hai lá bài: Nếu là hai thẻ [Phú] có chứa tên bài giống nhau, bạn thu lấy từ chồng bài những tên bài có trong hai thẻ [Phú] này mỗi tên một thẻ bài, đồng thời đánh tiêu ký [Phú].\nNếu không, bạn lựa chọn tùy ý bài trên tay để thêm tiêu ký [Phú] hoặc thay thế tên bài thẻ [Phú] đã có." }] }
 ];
 
 async function ensureGeneralsTable() {
@@ -31,22 +31,24 @@ async function ensureGeneralsTable() {
       skill_pool JSONB NOT NULL DEFAULT '[]'::jsonb,
       sort_order INTEGER DEFAULT 0,
       version VARCHAR(100) DEFAULT '',
+      faq JSONB NOT NULL DEFAULT '[]'::jsonb,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `);
 
-  // Bổ sung cột version nếu bảng cũ chưa có
+  // Bổ sung cột version và faq nếu bảng cũ chưa có
   await pool.query(`ALTER TABLE generals ADD COLUMN IF NOT EXISTS version VARCHAR(100) DEFAULT '';`);
+  await pool.query(`ALTER TABLE generals ADD COLUMN IF NOT EXISTS faq JSONB NOT NULL DEFAULT '[]'::jsonb;`);
 
   const countRes = await pool.query('SELECT COUNT(*)::int AS total FROM generals');
   if (countRes.rows[0].total === 0) {
     for (let i = 0; i < rollGenerals.length; i++) {
       const g = rollGenerals[i];
       await pool.query(
-        `INSERT INTO generals (id, name, title, kingdom, bg_color, skill_pool, sort_order, version)
-         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)
+        `INSERT INTO generals (id, name, title, kingdom, bg_color, skill_pool, sort_order, version, faq)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9::jsonb)
          ON CONFLICT (id) DO NOTHING`,
-        [g.id, g.name, g.title || '', g.kingdom, g.bg_color || '#4a4a4a', JSON.stringify(g.skillPool || []), i, g.version || '']
+        [g.id, g.name, g.title || '', g.kingdom, g.bg_color || '#4a4a4a', JSON.stringify(g.skillPool || []), i, g.version || '', JSON.stringify(g.faq || [])]
       );
     }
   }
@@ -60,7 +62,8 @@ function mapGeneralRow(row) {
     kingdom: row.kingdom,
     bg_color: row.bg_color || '#4a4a4a',
     skillPool: Array.isArray(row.skill_pool) ? row.skill_pool : [],
-    version: row.version || ''
+    version: row.version || '',
+    faq: Array.isArray(row.faq) ? row.faq : []
   };
 }
 
@@ -80,7 +83,7 @@ router.get('/tuong/phien-ban', (req, res) => {
   res.sendFile(path.join(publicPath, 'versions.html'));
 });
 
-// Trang chi tiết từng tướng (SSR SEO + dùng chung navbar.js)
+// Trang chi tiết từng tướng (SSR SEO + dark-gold đồng bộ + bảng Q&A)
 router.get('/tuong/:id', async (req, res) => {
   const targetId = req.params.id;
   try {
@@ -96,8 +99,13 @@ router.get('/tuong/:id', async (req, res) => {
       return res.status(404).send(`
         <!DOCTYPE html>
         <html lang="vi">
-        <head><meta charset="UTF-8"><title>Không tìm thấy tướng</title></head>
-        <body style="margin:0;font-family:sans-serif;text-align:center;background:#120d0c;color:#fff;">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Không tìm thấy tướng</title>
+          <link rel="stylesheet" href="/style.css">
+        </head>
+        <body style="margin:0;text-align:center;">
           <div style="padding:60px 16px;">
             <h1>Không tìm thấy võ tướng</h1>
             <p><a href="/ky-nang" style="color:#ffcc00;">Quay lại trang Kỹ năng</a> | <a href="/" style="color:#ffcc00;">Về Trang chủ</a></p>
@@ -114,21 +122,34 @@ router.get('/tuong/:id', async (req, res) => {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const pageUrl = `${baseUrl}/tuong/${encodeURIComponent(general.id)}`;
     const descText = general.skillPool.map(s => `${s.name}: ${(s.desc || '').replace(/\s+/g, ' ')}`).join(' | ').slice(0, 160);
+    const faqList = Array.isArray(general.faq) ? general.faq : [];
 
     const skillsHtml = (general.skillPool || []).map(s => `
-      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;">
-        <h3 style="margin:0 0 8px 0;color:${escapeHtml(general.bg_color)};">${escapeHtml(s.name)}</h3>
-        <p style="margin:0;white-space:pre-line;line-height:1.65;color:#1f2937;">${escapeHtml(s.desc || 'Chưa có mô tả kỹ năng.')}</p>
+      <div class="gd-skill-card">
+        <h3>${escapeHtml(s.name)}</h3>
+        <p>${escapeHtml(s.desc || 'Chưa có mô tả kỹ năng.')}</p>
       </div>
     `).join('');
 
     const relatedHtml = related.length
       ? related.map(r => `
-          <a href="/tuong/${encodeURIComponent(r.id)}" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#fff;border:1px solid #d1d5db;color:#111827;text-decoration:none;margin:4px;">
+          <a href="/tuong/${encodeURIComponent(r.id)}" class="gd-related-link">
             ${escapeHtml(r.name)}
           </a>
         `).join('')
-      : '<p style="color:#6b7280;">Chưa có tướng cùng thế lực khác.</p>';
+      : '<p style="color:#9e8e80;margin:0;font-size:13px;">Chưa có tướng cùng thế lực khác.</p>';
+
+    const faqRowsHtml = faqList.length
+      ? faqList.map((item, idx) => `
+          <tr>
+            <td class="qa-col-q">${escapeHtml(item.q)}</td>
+            <td class="qa-col-a">${escapeHtml(item.a)}</td>
+            <td class="qa-col-actions admin-only-cell" style="display:none;">
+              <button type="button" class="qa-btn qa-btn-del" onclick="deleteFaq(${idx})">Xóa</button>
+            </td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="3" class="qa-empty">Chưa có câu hỏi Q&amp;A nào cho tướng này.</td></tr>`;
 
     res.send(`<!DOCTYPE html>
 <html lang="vi">
@@ -138,33 +159,441 @@ router.get('/tuong/:id', async (req, res) => {
   <title>${escapeHtml(general.name)} (${escapeHtml(general.kingdom)}) - Tam Quốc Sát Wiki</title>
   <meta name="description" content="${escapeHtml(descText || `${general.name} - ${general.title}`)}">
   <link rel="canonical" href="${escapeHtml(pageUrl)}">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .gd-wrap {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 16px 48px;
+      box-sizing: border-box;
+      text-align: left;
+    }
+
+    .gd-card {
+      background: #161211;
+      border: 1px solid #382c26;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      margin-bottom: 20px;
+    }
+
+    .gd-banner {
+      padding: 24px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 204, 0, 0.35);
+    }
+
+    .gd-avatar {
+      width: 116px;
+      height: 146px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      background: #120d0c;
+    }
+
+    .gd-badge {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      margin: 0 6px 8px 0;
+    }
+
+    .gd-banner h1 {
+      margin: 4px 0;
+      font-size: 1.75rem;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .gd-banner-title {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 15px;
+    }
+
+    .gd-section {
+      padding: 20px;
+    }
+
+    .gd-section-title {
+      margin: 0 0 14px 0;
+      font-size: 1.12rem;
+      color: #ffcc00;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gd-skill-card {
+      background: #1f1816;
+      border: 1px solid #3d302a;
+      border-left: 4px solid #ffcc00;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .gd-skill-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .gd-skill-card h3 {
+      margin: 0 0 8px 0;
+      color: #ffcc00;
+      font-size: 1.05rem;
+    }
+
+    .gd-skill-card p {
+      margin: 0;
+      white-space: pre-line;
+      line-height: 1.65;
+      color: #ece4da;
+      font-size: 14px;
+    }
+
+    .gd-panel {
+      background: #161211;
+      border: 1px solid #382c26;
+      border-left: 4px solid #ffcc00;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .gd-related-link {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: #1f1816;
+      border: 1px solid #4a3d36;
+      color: #f0eae1;
+      text-decoration: none;
+      font-size: 13px;
+      margin: 4px 6px 4px 0;
+      transition: all 0.18s ease;
+    }
+
+    .gd-related-link:hover {
+      border-color: #ffcc00;
+      color: #ffcc00;
+    }
+
+    /* Bảng Q&A */
+    .qa-table-wrap {
+      overflow-x: auto;
+    }
+
+    .qa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: #1c1513;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .qa-table th {
+      background: #271e1a;
+      color: #ffcc00;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 204, 0, 0.35);
+    }
+
+    .qa-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #322722;
+      vertical-align: top;
+      line-height: 1.6;
+      color: #ece4da;
+      white-space: pre-line;
+    }
+
+    .qa-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .qa-col-q {
+      width: 36%;
+      font-weight: 600;
+      color: #ffe27a !important;
+    }
+
+    .qa-col-actions {
+      width: 72px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .qa-empty {
+      text-align: center;
+      color: #9e8e80 !important;
+      padding: 18px !important;
+      font-style: italic;
+    }
+
+    .qa-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #ffcc00;
+      background: rgba(255, 204, 0, 0.14);
+      color: #ffcc00;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .qa-btn-del {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+    }
+
+    .qa-add-form {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #1f1816;
+      border: 1px solid #4a3d36;
+      border-radius: 10px;
+    }
+
+    .qa-add-form.open {
+      display: block;
+    }
+
+    .qa-add-form input,
+    .qa-add-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 7px;
+      border: 1px solid #4a3d36;
+      background: #120d0c;
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .qa-add-form textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .qa-admin-footer {
+      text-align: center;
+      margin-top: 22px;
+    }
+  </style>
 </head>
-<body style="margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f3f4f6;color:#111827;">
-  <div style="max-width:860px;width:100%;margin:0 auto;padding:16px 16px 40px;box-sizing:border-box;">
-    <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:24px;">
-      <div style="background:${escapeHtml(general.bg_color)};color:#fff;padding:24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
-        ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(general.name)}" style="width:120px;height:150px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,0.6);">` : ''}
+<body>
+  <div class="gd-wrap">
+    <div class="gd-card">
+      <div class="gd-banner" style="background:${escapeHtml(general.bg_color)};">
+        ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(general.name)}" class="gd-avatar">` : ''}
         <div>
-          <span style="display:inline-block;background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:999px;font-size:13px;margin-bottom:8px;">
-            Thế lực: ${escapeHtml(general.kingdom)}
-          </span>
-          ${general.version ? `<span style="display:inline-block;background:rgba(0,0,0,0.25);padding:4px 10px;border-radius:999px;font-size:13px;margin-left:6px;margin-bottom:8px;">Phiên bản: ${escapeHtml(general.version)}</span>` : ''}
-          <h1 style="margin:4px 0;">${escapeHtml(general.name)}</h1>
-          <p style="margin:0;opacity:0.9;font-size:16px;">${escapeHtml(general.title)}</p>
+          <div>
+            <span class="gd-badge">Thế lực: ${escapeHtml(general.kingdom)}</span>
+            ${general.version ? `<span class="gd-badge">Phiên bản: ${escapeHtml(general.version)}</span>` : ''}
+          </div>
+          <h1>${escapeHtml(general.name)}</h1>
+          <p class="gd-banner-title">${escapeHtml(general.title)}</p>
         </div>
       </div>
 
-      <div style="padding:20px;">
-        <h2 style="margin-top:0;">Kỹ năng</h2>
-        ${skillsHtml || '<p>Chưa có kỹ năng.</p>'}
+      <div class="gd-section">
+        <h2 class="gd-section-title">🔮 Kỹ năng</h2>
+        ${skillsHtml || '<p style="color:#9e8e80;">Chưa có kỹ năng.</p>'}
       </div>
     </div>
 
-    <div style="background:#eef2ff;padding:16px;border-radius:12px;">
-      <h3 style="margin-top:0;">Tướng cùng thế lực ${escapeHtml(general.kingdom)}</h3>
+    <div class="gd-panel">
+      <h2 class="gd-section-title">
+        <span>❓ Q&amp;A (Hỏi đáp thường gặp)</span>
+        <button type="button" id="toggleFaqFormBtn" class="qa-btn" style="display:none;" onclick="toggleFaqForm()">+ Thêm Q&amp;A</button>
+      </h2>
+
+      <div class="qa-table-wrap">
+        <table class="qa-table">
+          <thead>
+            <tr>
+              <th>Câu hỏi</th>
+              <th>Giải đáp</th>
+              <th class="qa-col-actions admin-only-cell" style="display:none;">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="qaTableBody">
+            ${faqRowsHtml}
+          </tbody>
+        </table>
+      </div>
+
+      <form id="faqAddForm" class="qa-add-form" onsubmit="submitFaq(event)">
+        <input type="text" id="faqQuestionInput" required placeholder="Nhập câu hỏi (VD: Kỹ năng này có thể phát động khi...?)">
+        <textarea id="faqAnswerInput" required placeholder="Nhập câu trả lời chi tiết..."></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="filter-btn" onclick="toggleFaqForm()">Hủy</button>
+          <button type="submit" class="qa-btn" style="font-weight:bold;">Lưu Q&amp;A</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="gd-panel">
+      <h2 class="gd-section-title">🚩 Tướng cùng thế lực ${escapeHtml(general.kingdom)}</h2>
       <div>${relatedHtml}</div>
     </div>
+
+    <div class="qa-admin-footer">
+      <button type="button" id="adminAuthBtn" onclick="handleAdminAuth()" class="filter-btn" style="font-size:11px;opacity:0.7;">🔒 Đăng nhập Admin</button>
+    </div>
   </div>
+
+  <script>
+    const GENERAL_ID = ${JSON.stringify(general.id)};
+    let currentFaq = ${JSON.stringify(faqList)};
+    let isAdmin = false;
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateAdminUi() {
+      const authBtn = document.getElementById('adminAuthBtn');
+      if (authBtn) authBtn.innerText = isAdmin ? '🔓 Admin (Đăng xuất)' : '🔒 Đăng nhập Admin';
+      const addBtn = document.getElementById('toggleFaqFormBtn');
+      if (addBtn) addBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      document.querySelectorAll('.admin-only-cell').forEach(el => {
+        el.style.display = isAdmin ? '' : 'none';
+      });
+      if (!isAdmin) {
+        const f = document.getElementById('faqAddForm');
+        if (f) f.classList.remove('open');
+      }
+    }
+
+    function renderFaqTable() {
+      const tbody = document.getElementById('qaTableBody');
+      if (!currentFaq.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="qa-empty">Chưa có câu hỏi Q&amp;A nào cho tướng này.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = currentFaq.map((item, idx) =>
+        '<tr>' +
+          '<td class="qa-col-q">' + esc(item.q) + '</td>' +
+          '<td class="qa-col-a">' + esc(item.a) + '</td>' +
+          '<td class="qa-col-actions admin-only-cell" style="display:' + (isAdmin ? '' : 'none') + ';">' +
+            '<button type="button" class="qa-btn qa-btn-del" onclick="deleteFaq(' + idx + ')">Xóa</button>' +
+          '</td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    async function checkAdminStatus() {
+      const token = localStorage.getItem('adminToken') || '';
+      try {
+        const res = await fetch('/api/admin/status', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        const data = await res.json();
+        isAdmin = Boolean(data.isAdmin);
+      } catch {
+        isAdmin = false;
+      }
+      updateAdminUi();
+      renderFaqTable();
+    }
+
+    async function handleAdminAuth() {
+      if (isAdmin) {
+        localStorage.removeItem('adminToken');
+        isAdmin = false;
+        updateAdminUi();
+        renderFaqTable();
+        return;
+      }
+      const password = prompt('Nhập mật khẩu Admin:');
+      if (!password) return;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'Sai mật khẩu!');
+        localStorage.setItem('adminToken', data.token);
+        await checkAdminStatus();
+      } catch {
+        alert('Lỗi kết nối khi đăng nhập!');
+      }
+    }
+
+    function toggleFaqForm() {
+      document.getElementById('faqAddForm').classList.toggle('open');
+    }
+
+    async function saveFaqList(nextList) {
+      const res = await fetch('/api/generals/' + encodeURIComponent(GENERAL_ID) + '/faq', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+        },
+        body: JSON.stringify({ faq: nextList })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert('⚠️ ' + (data.error || 'Không thể lưu Q&A!'));
+        return false;
+      }
+      currentFaq = Array.isArray(data.faq) ? data.faq : nextList;
+      renderFaqTable();
+      return true;
+    }
+
+    async function submitFaq(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const q = document.getElementById('faqQuestionInput').value.trim();
+      const a = document.getElementById('faqAnswerInput').value.trim();
+      if (!q || !a) return;
+      const ok = await saveFaqList([...currentFaq, { q, a }]);
+      if (ok) {
+        document.getElementById('faqAddForm').reset();
+        document.getElementById('faqAddForm').classList.remove('open');
+      }
+    }
+
+    async function deleteFaq(index) {
+      if (!isAdmin) return;
+      if (!confirm('Xóa mục Q&A này?')) return;
+      const nextList = currentFaq.filter((_, i) => i !== index);
+      await saveFaqList(nextList);
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAdminStatus);
+  </script>
   <script src="/navbar.js"></script>
 </body>
 </html>`);
@@ -206,8 +635,8 @@ router.post('/api/generals', requireAdmin, async (req, res) => {
     const nextOrder = maxOrderRes.rows[0].max_order + 1;
 
     const result = await pool.query(
-      `INSERT INTO generals (id, name, title, kingdom, bg_color, skill_pool, sort_order, version)
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)
+      `INSERT INTO generals (id, name, title, kingdom, bg_color, skill_pool, sort_order, version, faq)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, '[]'::jsonb)
        RETURNING *`,
       [finalId, name.trim(), (title || '').trim(), kingdom.trim(), (bg_color || '#4a4a4a').trim(), JSON.stringify(cleanSkills), nextOrder, (version || '').trim()]
     );
@@ -269,6 +698,29 @@ router.patch('/api/generals/:id/version', requireAdmin, async (req, res) => {
     res.json(mapGeneralRow(result.rows[0]));
   } catch (err) {
     res.status(500).json({ error: 'Không thể cập nhật phiên bản: ' + err.message });
+  }
+});
+
+router.put('/api/generals/:id/faq', requireAdmin, async (req, res) => {
+  if (!pool) return res.status(500).json({ error: 'Chưa cấu hình DATABASE_URL (Neon DB)!' });
+  try {
+    await ensureGeneralsTable();
+    const targetId = req.params.id;
+    const rawFaq = (req.body && req.body.faq) || [];
+    const cleanFaq = Array.isArray(rawFaq)
+      ? rawFaq
+          .filter(item => item && item.q && item.a && String(item.q).trim() && String(item.a).trim())
+          .map(item => ({ q: String(item.q).trim(), a: String(item.a).trim() }))
+      : [];
+
+    const result = await pool.query(
+      `UPDATE generals SET faq = $1::jsonb, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING *`,
+      [JSON.stringify(cleanFaq), targetId]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Không tìm thấy tướng!' });
+    res.json(mapGeneralRow(result.rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: 'Không thể lưu Q&A: ' + err.message });
   }
 });
 
