@@ -76,8 +76,7 @@ async function handleAdminAuth() {
 async function trigger3pick1(element, originalName, apiUrl) {
     currentSkillElement = element; currentSkillName = originalName;
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
-    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">Đang bốc 3 quẻ bùa...</p>';
-    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth' }); }, 100);
+    moveChoicesPanelUnder(element);
     try {
         const response = await fetch(apiUrl); const skills = await response.json();
         list.innerHTML = '';
@@ -90,11 +89,20 @@ async function trigger3pick1(element, originalName, apiUrl) {
     } catch (err) { list.innerHTML = '<p style="color:#ff4444;">Lỗi kết nối!</p>'; }
 }
 
+function moveChoicesPanelUnder(element) {
+    const panel = document.getElementById('choicesPanel');
+    if (!panel || !element) return;
+    element.insertAdjacentElement('afterend', panel);
+    panel.style.display = 'block';
+    panel.style.marginTop = '10px';
+    panel.style.marginBottom = '10px';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 async function trigger4pick1(element, originalName, apiUrl) {
     currentSkillElement = element; currentSkillName = originalName;
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
-    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">Đang triệu gọi 4 quẻ thần bùa...</p>';
-    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth' }); }, 100);
+    moveChoicesPanelUnder(element);
     try {
         const response = await fetch(apiUrl); const skills = await response.json();
         list.innerHTML = '';
@@ -120,27 +128,14 @@ async function triggerBinhTai(element, originalName) {
     currentSkillElement = element; currentSkillName = originalName;
     await initBinhTaiPool();
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
-    panel.style.display = "block";
-    list.innerHTML = `
-        <div class="choice-item" style="text-align:center; border-color:#ff4444;" onclick="fetchBinhTaiPool('actionphase')">
-            <span style="color:#ff4444; font-weight:bold; font-size:14px;">⚔️ GIAI ĐOẠN HÀNH ĐỘNG</span>
-        </div>
-        <div class="choice-item" style="text-align:center; border-color:#34d399;" onclick="fetchBinhTaiPool('endphase')">
-            <span style="color:#34d399; font-weight:bold; font-size:14px;">🛡️ GIAI ĐOẠN KẾT THÚC</span>
-        </div>
-        <div class="choice-item" style="text-align:center; border-color:#38bdf8;" onclick="fetchBinhTaiPool('takedame')">
-            <span style="color:#38bdf8; font-weight:bold; font-size:14px;">🩸 SAU KHI NHẬN SÁT THƯƠNG</span>
-        </div>
-    `;
-    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth' }); }, 100);
+    moveChoicesPanelUnder(element);
 }
 
 async function triggerThienThuCauses(element, originalName) {
     currentSkillElement = element; currentSkillName = originalName;
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
     const titleElement = panel.querySelector('.choices-title') || panel.querySelector('h3');
-    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">🔮 Thiên Thư đang bốc toán Nguyên Nhân...</p>';
-    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth' }); }, 100);
+    moveChoicesPanelUnder(element);
     try {
         const response = await fetch('/api/thienthu-causes'); const causes = await response.json();
         if (titleElement) titleElement.innerText = `📖 Thiên Thư: Chọn NGUYÊN NHÂN 📖`;
@@ -345,7 +340,12 @@ function renderGenerals(generals) {
     if (countDiv) {
         countDiv.innerText = `Đang hiển thị ${generals.length} / ${allGenerals.length} tướng`;
     }
-
+    const existingPanel = document.getElementById('choicesPanel');
+    if (existingPanel && resultDiv.contains(existingPanel)) {
+    existingPanel.style.display = 'none';
+    const host = document.querySelector('.container') || document.body;
+    host.appendChild(existingPanel);
+    }
     resultDiv.innerHTML = '';
     if (generals.length === 0) {
         resultDiv.innerHTML = '<div class="empty-msg" style="grid-column: 1 / -1; text-align: center; padding: 24px;">Không tìm thấy tướng nào phù hợp.</div>';
