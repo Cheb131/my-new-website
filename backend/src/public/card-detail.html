@@ -10,9 +10,8 @@
     <meta property="og:description" content="Hình ảnh, công dụng và nguồn gốc các thẻ bài Cơ bản, Công cụ và Trang bị trong Tam Quốc Sát.">
     <meta property="og:type" content="article">
     <meta property="og:locale" content="vi_VN">
-    <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/style.css">
     <style>
         .detail-controls {
             display: flex;
@@ -21,6 +20,29 @@
             gap: 12px;
             width: 100%;
             margin-bottom: 22px;
+        }
+
+        .equip-subfilters {
+            display: none;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .equip-subfilters.show {
+            display: flex;
+        }
+
+        .equip-subfilters .filter-btn {
+            font-size: 11.5px;
+            padding: 5px 10px;
+            border-color: rgba(253, 224, 71, 0.45);
+        }
+
+        .equip-subfilters .filter-btn.active {
+            background: rgba(253, 224, 71, 0.22);
+            color: #fde047;
+            border-color: #fde047;
         }
 
         .card-detail-grid {
@@ -95,18 +117,46 @@
             color: #fff;
         }
 
+        .card-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
         .card-type-badge {
             display: inline-block;
             font-size: 11px;
             font-weight: bold;
             padding: 2px 8px;
             border-radius: 999px;
-            margin-bottom: 8px;
         }
 
         .card-type-badge.coban { background: #121b24; color: #38bdf8; border: 1px solid #1e3a54; }
         .card-type-badge.congcu { background: #1b1224; color: #c084fc; border: 1px solid #3b1e54; }
         .card-type-badge.trangbi { background: #242212; color: #fde047; border: 1px solid #544c1e; }
+
+        .card-subtype-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 204, 0, 0.12);
+            color: #ffe27a;
+            border: 1px solid rgba(255, 204, 0, 0.35);
+        }
+
+        .card-range-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(248, 113, 113, 0.14);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+        }
 
         .card-source-line {
             font-size: 12px;
@@ -128,24 +178,31 @@
             padding: 10px;
             flex: 1;
         }
+
+        #equipExtraFields {
+            display: none;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(253, 224, 71, 0.06);
+            border: 1px dashed rgba(253, 224, 71, 0.4);
+        }
+
+        #equipExtraFields.show {
+            display: block;
+        }
     </style>
 </head>
 <body>
     <div class="container" style="max-width: 1040px;">
         <h1>📖 CHI TIẾT BÀI ĐÁNH</h1>
 
-        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
-            <a href="/" class="filter-btn" style="text-decoration: none;">🏠 Trang chủ</a>
-            <a href="/deck" class="filter-btn" style="text-decoration: none; border-color: #ffcc00; color: #ffcc00;">📋 Danh sách lá</a>
-            <a href="/rule" class="filter-btn" style="text-decoration: none; border-color: #38bdf8; color: #38bdf8;">📜 Thuật ngữ</a>
-        </div>
-
         <div class="detail-controls">
             <input
                 type="text"
                 id="cardSearchInput"
                 class="wiki-search-input"
-                placeholder="🔍 Tìm tên lá bài, công dụng hoặc nguồn phiên bản..."
+                placeholder="🔍 Tìm tên lá bài, loại trang bị, công dụng hoặc nguồn phiên bản..."
                 oninput="applyCardFilters()"
             >
             <div class="kingdom-filters" id="cardTypeFilters">
@@ -153,6 +210,14 @@
                 <button type="button" class="filter-btn" onclick="setCardTypeFilter('coban', this)">Cơ bản</button>
                 <button type="button" class="filter-btn" onclick="setCardTypeFilter('congcu', this)">Công cụ</button>
                 <button type="button" class="filter-btn" onclick="setCardTypeFilter('trangbi', this)">Trang bị</button>
+            </div>
+            <div class="equip-subfilters" id="equipSubFilters">
+                <button type="button" class="filter-btn active" onclick="setEquipSubtypeFilter('all', this)">Tất cả trang bị</button>
+                <button type="button" class="filter-btn" onclick="setEquipSubtypeFilter('vukhi', this)"> Vũ khí</button>
+                <button type="button" class="filter-btn" onclick="setEquipSubtypeFilter('phongcu', this)"> Phòng cụ</button>
+                <button type="button" class="filter-btn" onclick="setEquipSubtypeFilter('ngua_cong', this)"> Ngựa -1</button>
+                <button type="button" class="filter-btn" onclick="setEquipSubtypeFilter('ngua_thu', this)"> Ngựa +1</button>
+                <button type="button" class="filter-btn" onclick="setEquipSubtypeFilter('baovat', this)"> Bảo vật</button>
             </div>
             <div id="cardCount" class="general-count"></div>
             <button type="button" id="addCardBtn" class="filter-btn admin-add-btn" style="display: none;" onclick="openCardModal()">
@@ -175,12 +240,12 @@
                 <input type="hidden" id="cardEditModeId">
 
                 <label>Tên thẻ bài *</label>
-                <input type="text" id="cardNameInput" required placeholder="Ví dụ: Sát">
+                <input type="text" id="cardNameInput" required placeholder="Ví dụ: Thanh Long Yển Nguyệt Đao">
 
                 <div class="admin-row-2">
                     <div>
                         <label>Loại bài *</label>
-                        <select id="cardTypeInput">
+                        <select id="cardTypeInput" onchange="toggleEquipExtraFields()">
                             <option value="coban">Cơ bản</option>
                             <option value="congcu">Công cụ</option>
                             <option value="trangbi">Trang bị</option>
@@ -189,6 +254,27 @@
                     <div>
                         <label>Nguồn / Phiên bản *</label>
                         <input type="text" id="cardSourceInput" placeholder="Ví dụ: Bộ Cơ Bản">
+                    </div>
+                </div>
+
+                <!-- Phân loại riêng cho thẻ Trang bị -->
+                <div id="equipExtraFields">
+                    <div class="admin-row-2">
+                        <div>
+                            <label>Phân loại trang bị</label>
+                            <select id="cardEquipSubtypeInput">
+                                <option value="">-- Chọn loại --</option>
+                                <option value="vukhi">⚔️ Vũ khí</option>
+                                <option value="phongcu">🛡️ Phòng cụ</option>
+                                <option value="ngua_cong">🐎 Ngựa -1 (Công)</option>
+                                <option value="ngua_thu">🐎 Ngựa +1 (Thủ)</option>
+                                <option value="baovat">💎 Bảo vật</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Tầm đánh (nếu có)</label>
+                            <input type="text" id="cardAttackRangeInput" placeholder="VD: 3">
+                        </div>
                     </div>
                 </div>
 
@@ -210,12 +296,21 @@
         let allCardDetails = [];
         let customCardImages = {};
         let currentTypeFilter = 'all';
+        let currentEquipSubtypeFilter = 'all';
         let pendingCardImageId = null;
 
         const TYPE_LABELS = {
             coban: 'Cơ bản',
             congcu: 'Công cụ',
             trangbi: 'Trang bị'
+        };
+
+        const EQUIP_SUBTYPE_LABELS = {
+            vukhi: '⚔️ Vũ khí',
+            phongcu: '🛡️ Phòng cụ',
+            ngua_cong: '🐎 Ngựa -1',
+            ngua_thu: '🐎 Ngựa +1',
+            baovat: '💎 Bảo vật'
         };
 
         function escapeHtml(str) {
@@ -225,6 +320,12 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function toggleEquipExtraFields() {
+            const typeVal = document.getElementById('cardTypeInput').value;
+            const extra = document.getElementById('equipExtraFields');
+            if (extra) extra.classList.toggle('show', typeVal === 'trangbi');
         }
 
         async function checkAdminStatus() {
@@ -291,7 +392,21 @@
 
         function setCardTypeFilter(type, btnEl) {
             currentTypeFilter = type;
+            currentEquipSubtypeFilter = 'all';
             document.querySelectorAll('#cardTypeFilters .filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const subRow = document.getElementById('equipSubFilters');
+            if (subRow) {
+                subRow.classList.toggle('show', type === 'trangbi');
+                subRow.querySelectorAll('.filter-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+            }
+            applyCardFilters();
+        }
+
+        function setEquipSubtypeFilter(subtype, btnEl) {
+            currentEquipSubtypeFilter = subtype;
+            document.querySelectorAll('#equipSubFilters .filter-btn').forEach(b => b.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
             applyCardFilters();
         }
@@ -301,8 +416,12 @@
             const filtered = allCardDetails.filter(c => {
                 const matchType = currentTypeFilter === 'all' || c.card_type === currentTypeFilter;
                 if (!matchType) return false;
+                if (currentTypeFilter === 'trangbi' && currentEquipSubtypeFilter !== 'all') {
+                    if ((c.equip_subtype || '') !== currentEquipSubtypeFilter) return false;
+                }
                 if (!keyword) return true;
-                const hay = `${c.name || ''} ${c.description || ''} ${c.source || ''} ${TYPE_LABELS[c.card_type] || ''}`.toLowerCase();
+                const subtypeLabel = EQUIP_SUBTYPE_LABELS[c.equip_subtype] || '';
+                const hay = `${c.name || ''} ${c.description || ''} ${c.source || ''} ${TYPE_LABELS[c.card_type] || ''} ${subtypeLabel} ${c.attack_range || ''}`.toLowerCase();
                 return hay.includes(keyword);
             });
             renderCardDetails(filtered);
@@ -324,6 +443,14 @@
                 const imgBlock = imgUrl
                     ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(c.name)}" class="card-art-img">`
                     : `<div class="card-art-placeholder">${escapeHtml((c.name || '?').charAt(0))}</div>`;
+
+                const subtypeBadge = (c.card_type === 'trangbi' && c.equip_subtype && EQUIP_SUBTYPE_LABELS[c.equip_subtype])
+                    ? `<span class="card-subtype-badge">${EQUIP_SUBTYPE_LABELS[c.equip_subtype]}</span>`
+                    : '';
+
+                const rangeBadge = (c.card_type === 'trangbi' && c.attack_range)
+                    ? `<span class="card-range-badge">🎯 Tầm ${escapeHtml(c.attack_range)}</span>`
+                    : '';
 
                 const imgActions = isAdmin
                     ? `<div class="avatar-actions">
@@ -347,7 +474,11 @@
                                 ${imgActions}
                             </div>
                             <div class="card-meta">
-                                <span class="card-type-badge ${escapeHtml(c.card_type)}">${TYPE_LABELS[c.card_type] || c.card_type}</span>
+                                <div class="card-badges-row">
+                                    <span class="card-type-badge ${escapeHtml(c.card_type)}">${TYPE_LABELS[c.card_type] || c.card_type}</span>
+                                    ${subtypeBadge}
+                                    ${rangeBadge}
+                                </div>
                                 <h2>${escapeHtml(c.name)}</h2>
                                 <div class="card-source-line"><strong>Nguồn:</strong> ${escapeHtml(c.source || 'Đang cập nhật')}</div>
                                 ${manageActions}
@@ -421,10 +552,12 @@
             if (cardId) {
                 const card = allCardDetails.find(c => c.id === cardId);
                 if (!card) return;
-                titleEl.innerText = `✏️ Sửa thẻ bài: ${card.name}`;
+                titleEl.innerText = ` Sửa thẻ bài: ${card.name}`;
                 editIdEl.value = card.id;
                 document.getElementById('cardNameInput').value = card.name || '';
                 document.getElementById('cardTypeInput').value = card.card_type || 'coban';
+                document.getElementById('cardEquipSubtypeInput').value = card.equip_subtype || '';
+                document.getElementById('cardAttackRangeInput').value = card.attack_range || '';
                 document.getElementById('cardSourceInput').value = card.source || '';
                 document.getElementById('cardDescInput').value = card.description || '';
             } else {
@@ -432,6 +565,7 @@
                 editIdEl.value = '';
                 document.getElementById('cardForm').reset();
             }
+            toggleEquipExtraFields();
             modal.style.display = 'flex';
         }
 
@@ -442,9 +576,12 @@
         async function submitCardForm(event) {
             event.preventDefault();
             const editId = document.getElementById('cardEditModeId').value;
+            const cardType = document.getElementById('cardTypeInput').value;
             const payload = {
                 name: document.getElementById('cardNameInput').value.trim(),
-                card_type: document.getElementById('cardTypeInput').value,
+                card_type: cardType,
+                equip_subtype: cardType === 'trangbi' ? document.getElementById('cardEquipSubtypeInput').value : '',
+                attack_range: cardType === 'trangbi' ? document.getElementById('cardAttackRangeInput').value.trim() : '',
                 source: document.getElementById('cardSourceInput').value.trim(),
                 description: document.getElementById('cardDescInput').value.trim()
             };
