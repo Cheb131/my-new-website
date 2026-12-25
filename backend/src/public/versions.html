@@ -10,9 +10,8 @@
     <meta property="og:description" content="Tra cứu nhanh các tướng Tam Quốc Sát theo bộ mở rộng và phiên bản phát hành.">
     <meta property="og:type" content="article">
     <meta property="og:locale" content="vi_VN">
-    <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="/style.css">
     <style>
         .version-group {
             width: 100%;
@@ -47,7 +46,7 @@
 
         .version-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
             gap: 12px;
         }
 
@@ -75,6 +74,7 @@
             height: 60px;
             border-radius: 50%;
             object-fit: cover;
+            object-position: center 20%;
             border: 2px solid #ffcc00;
             background: #120d0c;
         }
@@ -105,6 +105,28 @@
             color: #b8a89a;
         }
 
+        .v-stats {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .v-stat-tag {
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #120d0c;
+            border: 1px solid #3d302a;
+            color: #fecaca;
+            font-weight: 600;
+        }
+
+        .v-stat-tag.armor {
+            color: #bfdbfe;
+            border-color: #1e3a54;
+        }
+
         .v-assign-row {
             margin-top: 6px;
             width: 100%;
@@ -131,6 +153,22 @@
             font-size: 11px;
             cursor: pointer;
             flex-shrink: 0;
+        }
+
+        .v-del-btn {
+            width: 100%;
+            margin-top: 2px;
+            padding: 4px 8px;
+            border-radius: 5px;
+            border: 1px solid #ef4444;
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .v-del-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
         }
 
         .admin-add-btn {
@@ -216,9 +254,27 @@
             resize: vertical;
         }
 
+        .img-hint-box {
+            background: #140f0e;
+            border: 1px solid #3d302a;
+            border-left: 3px solid #38bdf8;
+            border-radius: 7px;
+            padding: 8px 10px;
+            margin-top: 6px;
+            font-size: 11.5px;
+            color: #d6c5b5;
+            line-height: 1.5;
+        }
+
         .gen-row-2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .gen-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 10px;
         }
 
@@ -257,7 +313,7 @@
         }
 
         @media (max-width: 520px) {
-            .gen-row-2 {
+            .gen-row-2, .gen-row-3 {
                 grid-template-columns: 1fr;
             }
         }
@@ -268,10 +324,6 @@
         <h1>📦 TƯỚNG THEO PHIÊN BẢN</h1>
 
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
-            <a href="/" class="filter-btn" style="text-decoration: none;">🏠 Trang chủ</a>
-            <a href="/ky-nang" class="filter-btn" style="text-decoration: none; border-color: #ffcc00; color: #ffcc00;">🔮 Trang kỹ năng</a>
-            <a href="/deck" class="filter-btn" style="text-decoration: none;">📚 Bài đánh</a>
-            <a href="/rule" class="filter-btn" style="text-decoration: none; border-color: #38bdf8; color: #38bdf8;">📜 Thuật ngữ</a>
             <button type="button" id="addGeneralBtn" class="admin-add-btn" style="display: none;" onclick="openAddGeneralModal()">+ Tướng</button>
         </div>
 
@@ -328,10 +380,33 @@
                     </div>
                 </div>
 
+                <div class="gen-row-3">
+                    <div class="gen-field">
+                        <label for="newGenHp">Sinh lực hiện tại</label>
+                        <input type="number" id="newGenHp" min="0" value="4">
+                    </div>
+                    <div class="gen-field">
+                        <label for="newGenMaxHp">Giới hạn sinh lực</label>
+                        <input type="number" id="newGenMaxHp" min="1" value="4">
+                    </div>
+                    <div class="gen-field">
+                        <label for="newGenArmor">Số hộ giáp</label>
+                        <input type="number" id="newGenArmor" min="0" value="0">
+                    </div>
+                </div>
+
                 <div class="gen-field">
                     <label for="newGenVersion">Phiên bản / Bộ mở rộng</label>
                     <input type="text" id="newGenVersion" placeholder="VD: Cơ Bản, Giới Hạn, Thần Tướng..." list="versionSuggestions">
                     <datalist id="versionSuggestions"></datalist>
+                </div>
+
+                <div class="gen-field">
+                    <label for="newGenImage">Hình ảnh tướng (tùy chọn)</label>
+                    <input type="file" id="newGenImage" accept="image/*">
+                    <div class="img-hint-box">
+                        📏 Tỉ lệ khung chi tiết: <strong>4:5 (116 × 146 px)</strong> · Khuyên dùng <strong>464 × 584 px</strong> hoặc <strong>800 × 1000 px</strong> · Avatar tròn <strong>1:1 (60 × 60 px)</strong> (đặt mặt ở giữa, cách trên 15–20%) · Tối đa <strong>5 MB</strong>.
+                    </div>
                 </div>
 
                 <div class="gen-field">
@@ -349,7 +424,6 @@
             </form>
         </div>
     </div>
-    
 
     <script>
         let isAdmin = false;
@@ -450,6 +524,9 @@
         function openAddGeneralModal() {
             if (!isAdmin) return alert('Chỉ Admin mới có thể thêm tướng!');
             document.getElementById('addGeneralForm').reset();
+            document.getElementById('newGenHp').value = 4;
+            document.getElementById('newGenMaxHp').value = 4;
+            document.getElementById('newGenArmor').value = 0;
             syncColorByKingdom();
             const wrap = document.getElementById('newGenSkillsWrap');
             wrap.innerHTML = '';
@@ -478,12 +555,22 @@
             const title = document.getElementById('newGenTitle').value.trim();
             const kingdom = document.getElementById('newGenKingdom').value;
             const bg_color = document.getElementById('newGenColor').value;
+            const hp = parseInt(document.getElementById('newGenHp').value, 10);
+            const max_hp = parseInt(document.getElementById('newGenMaxHp').value, 10);
+            const armor = parseInt(document.getElementById('newGenArmor').value, 10);
             const version = document.getElementById('newGenVersion').value.trim();
+            const imageInput = document.getElementById('newGenImage');
+            const imageFile = imageInput && imageInput.files && imageInput.files[0];
+
+            if (imageFile && imageFile.size > 5 * 1024 * 1024) {
+                return alert('⚠️ Ảnh vượt quá 5 MB! Vui lòng nén hoặc thu nhỏ trước khi tải lên.');
+            }
 
             const skillPool = Array.from(document.querySelectorAll('#newGenSkillsWrap .skill-entry'))
                 .map(row => ({
                     name: row.querySelector('.skill-name-input').value.trim(),
-                    desc: row.querySelector('.skill-desc-input').value.trim()
+                    desc: row.querySelector('.skill-desc-input').value.trim(),
+                    showOnSkillPage: false
                 }))
                 .filter(s => s.name);
 
@@ -492,19 +579,44 @@
             saveBtn.innerText = 'Đang lưu...';
 
             try {
+                const token = localStorage.getItem('adminToken') || '';
                 const res = await fetch('/api/generals', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '')
+                        Authorization: 'Bearer ' + token
                     },
-                    body: JSON.stringify({ name, title, kingdom, bg_color, version, skillPool })
+                    body: JSON.stringify({ name, title, kingdom, bg_color, hp, max_hp, armor, version, skillPool })
                 });
                 const data = await res.json();
                 if (!res.ok) {
                     alert('⚠️ ' + (data.error || 'Không thể thêm tướng!'));
                     return;
                 }
+
+                // Tải ảnh nếu Admin đã chọn kèm
+                if (imageFile) {
+                    try {
+                        const fd = new FormData();
+                        fd.append('image', imageFile);
+                        fd.append('targetType', 'general');
+                        fd.append('targetId', data.id);
+                        const upRes = await fetch('/api/upload-image', {
+                            method: 'POST',
+                            headers: { Authorization: 'Bearer ' + token },
+                            body: fd
+                        });
+                        const upData = await upRes.json();
+                        if (upRes.ok && upData.imageUrl) {
+                            customGeneralImages[data.id] = upData.imageUrl;
+                        } else {
+                            alert('⚠️ Đã tạo tướng nhưng tải ảnh thất bại: ' + (upData.error || 'Lỗi không xác định'));
+                        }
+                    } catch {
+                        alert('⚠️ Đã tạo tướng nhưng gặp lỗi kết nối khi tải ảnh!');
+                    }
+                }
+
                 allGenerals.push(data);
                 closeAddGeneralModal();
                 buildVersionButtons();
@@ -514,6 +626,25 @@
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.innerText = 'Lưu tướng';
+            }
+        }
+
+        async function deleteGeneral(generalId, generalName) {
+            if (!isAdmin) return;
+            if (!confirm(`Bạn có chắc muốn XÓA vĩnh viễn võ tướng "${generalName}"?`)) return;
+            try {
+                const res = await fetch(`/api/generals/${encodeURIComponent(generalId)}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: 'Bearer ' + (localStorage.getItem('adminToken') || '') }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return alert('⚠️ ' + (data.error || 'Không thể xóa tướng!'));
+                allGenerals = allGenerals.filter(g => g.id !== generalId);
+                delete customGeneralImages[generalId];
+                buildVersionButtons();
+                applyVersionFilters();
+            } catch {
+                alert('⚠️ Lỗi kết nối khi xóa tướng!');
             }
         }
 
@@ -586,11 +717,21 @@
                         ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(g.name)}" class="v-avatar">`
                         : `<div class="v-avatar placeholder">${escapeHtml((g.name || '?').charAt(0))}</div>`;
 
+                    const maxHp = Number.isFinite(g.max_hp) ? g.max_hp : 4;
+                    const hp = Number.isFinite(g.hp) ? g.hp : maxHp;
+                    const armor = Number.isFinite(g.armor) ? g.armor : 0;
+
+                    const statsHtml = `<div class="v-stats">
+                        <span class="v-stat-tag">❤️ ${hp}/${maxHp}</span>
+                        ${armor > 0 ? `<span class="v-stat-tag armor">🛡️ ${armor}</span>` : ''}
+                    </div>`;
+
                     const adminRow = isAdmin
                         ? `<div class="v-assign-row">
                              <input type="text" class="v-assign-input" id="ver_${escapeHtml(g.id)}" value="${escapeHtml(g.version || '')}" placeholder="Tên phiên bản...">
                              <button type="button" class="v-assign-btn" onclick="saveGeneralVersion('${escapeHtml(g.id)}')">Lưu</button>
-                           </div>`
+                           </div>
+                           <button type="button" class="v-del-btn" onclick="deleteGeneral('${escapeHtml(g.id)}', '${escapeHtml(g.name).replace(/'/g, "\\'")}')">🗑️ Xóa tướng</button>`
                         : '';
 
                     return `
@@ -598,6 +739,7 @@
                             ${avatarEl}
                             <a href="/tuong/${encodeURIComponent(g.id)}" class="v-name">${escapeHtml(g.name)}</a>
                             <div class="v-meta">${escapeHtml(g.kingdom)}${g.title ? ' · ' + escapeHtml(g.title) : ''}</div>
+                            ${statsHtml}
                             ${adminRow}
                         </div>
                     `;

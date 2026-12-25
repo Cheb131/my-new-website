@@ -11,6 +11,21 @@ let pendingGeneralUploadId = null;
 let allGenerals = [];
 let currentKingdomFilter = 'all';
 
+function moveChoicesPanelUnder(element) {
+    const panel = document.getElementById('choicesPanel');
+    if (!panel || !element) return;
+    element.insertAdjacentElement('afterend', panel);
+}
+
+function rescueChoicesPanel() {
+    const panel = document.getElementById('choicesPanel');
+    const resultDiv = document.getElementById('result');
+    if (panel && resultDiv && resultDiv.contains(panel)) {
+        resultDiv.insertAdjacentElement('afterend', panel);
+        panel.style.display = 'none';
+    }
+}
+
 async function initBinhTaiPool() {
     if (!binhTaiPool) {
         try {
@@ -71,12 +86,16 @@ async function handleAdminAuth() {
 }
 
 // ==========================================
-// CÁC HÀM KỸ NĂNG TƯỚNG (GIỮ NGUYÊN)
+// CÁC HÀM KỸ NĂNG TƯỚNG
 // ==========================================
 async function trigger3pick1(element, originalName, apiUrl) {
     currentSkillElement = element; currentSkillName = originalName;
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
+    const titleElement = panel.querySelector('.choices-title') || panel.querySelector('h3');
+    if (titleElement) titleElement.innerText = `🔮 ${originalName}: Chọn 1 kỹ năng`;
     moveChoicesPanelUnder(element);
+    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">Đang bốc 3 quẻ bùa...</p>';
+    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
     try {
         const response = await fetch(apiUrl); const skills = await response.json();
         list.innerHTML = '';
@@ -89,20 +108,14 @@ async function trigger3pick1(element, originalName, apiUrl) {
     } catch (err) { list.innerHTML = '<p style="color:#ff4444;">Lỗi kết nối!</p>'; }
 }
 
-function moveChoicesPanelUnder(element) {
-    const panel = document.getElementById('choicesPanel');
-    if (!panel || !element) return;
-    element.insertAdjacentElement('afterend', panel);
-    panel.style.display = 'block';
-    panel.style.marginTop = '10px';
-    panel.style.marginBottom = '10px';
-    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
 async function trigger4pick1(element, originalName, apiUrl) {
     currentSkillElement = element; currentSkillName = originalName;
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
+    const titleElement = panel.querySelector('.choices-title') || panel.querySelector('h3');
+    if (titleElement) titleElement.innerText = `🔮 ${originalName}: Chọn 1 kỹ năng`;
     moveChoicesPanelUnder(element);
+    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">Đang triệu gọi 4 quẻ thần bùa...</p>';
+    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
     try {
         const response = await fetch(apiUrl); const skills = await response.json();
         list.innerHTML = '';
@@ -112,6 +125,98 @@ async function trigger4pick1(element, originalName, apiUrl) {
             option.innerHTML = `<span class="skill-name" style="color:#ffcc00">【${skill.name}】</span>${descText}`;
             option.onclick = () => selectSkill(skill.name, skill.desc || ""); list.appendChild(option);
         });
+    } catch (err) { list.innerHTML = '<p style="color:#ff4444;">Lỗi kết nối!</p>'; }
+}
+
+// Ngự Hành (Thần Tôn Quyền): Chọn tối đa 4 kỹ năng (tương ứng tối đa 4 chất bài khác nhau)
+async function triggerNguHanh(element, originalName, apiUrl) {
+    currentSkillElement = element; currentSkillName = originalName;
+    const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
+    const titleElement = panel.querySelector('.choices-title') || panel.querySelector('h3');
+    if (titleElement) titleElement.innerText = `🔮 ${originalName}: Chọn tối đa 4 kỹ năng (0/4)`;
+    moveChoicesPanelUnder(element);
+    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">Đang triệu gọi 4 kỹ năng thế lực Ngô...</p>';
+    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+    try {
+        const response = await fetch(apiUrl);
+        const skills = await response.json();
+        list.innerHTML = '';
+
+        const pickedIndices = new Set();
+        const maxPick = Math.min(4, skills.length);
+
+        const hint = document.createElement('p');
+        hint.style.cssText = 'margin:0 0 8px 0; font-size:12px; color:#d6c5b5;';
+        hint.textContent = `Nhấn để chọn/bỏ chọn từ 1 đến ${maxPick} kỹ năng (tương ứng số chất bài đã bỏ), rồi bấm Xác nhận.`;
+        list.appendChild(hint);
+
+        const actionsBar = document.createElement('div');
+        actionsBar.style.cssText = 'display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap;';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'filter-btn';
+        cancelBtn.textContent = 'Đóng';
+        cancelBtn.onclick = () => { panel.style.display = 'none'; };
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'filter-btn active';
+        confirmBtn.disabled = true;
+        confirmBtn.style.opacity = '0.5';
+        confirmBtn.textContent = 'Xác nhận chọn (0)';
+
+        function syncConfirmUi() {
+            const count = pickedIndices.size;
+            if (titleElement) titleElement.innerText = `🔮 ${originalName}: Chọn tối đa ${maxPick} kỹ năng (${count}/${maxPick})`;
+            confirmBtn.textContent = `Xác nhận chọn (${count})`;
+            confirmBtn.disabled = count === 0;
+            confirmBtn.style.opacity = count === 0 ? '0.5' : '1';
+        }
+
+        skills.forEach((skill, idx) => {
+            const option = document.createElement('div');
+            option.className = 'choice-item';
+            option.style.cursor = 'pointer';
+            option.style.transition = 'all 0.15s ease';
+            const descText = skill.desc ? ` - ${skill.desc}` : "";
+
+            function renderOptionContent(isSelected) {
+                option.style.borderColor = isSelected ? '#ffcc00' : '';
+                option.style.background = isSelected ? 'rgba(255, 204, 0, 0.18)' : '';
+                const marker = isSelected
+                    ? '<span style="color:#4ade80; font-weight:bold; margin-right:6px;">✅</span>'
+                    : '<span style="color:#8c7a6b; margin-right:6px;">⬜</span>';
+                option.innerHTML = `${marker}<span class="skill-name" style="color:#ffcc00">【${skill.name}】</span>${descText}`;
+            }
+
+            renderOptionContent(false);
+            option.onclick = () => {
+                if (pickedIndices.has(idx)) {
+                    pickedIndices.delete(idx);
+                    renderOptionContent(false);
+                } else {
+                    if (pickedIndices.size >= maxPick) return;
+                    pickedIndices.add(idx);
+                    renderOptionContent(true);
+                }
+                syncConfirmUi();
+            };
+            list.appendChild(option);
+        });
+
+        confirmBtn.onclick = () => {
+            if (pickedIndices.size === 0) return;
+            Array.from(pickedIndices).sort((a, b) => a - b).forEach(i => {
+                const s = skills[i];
+                appendSelectedSkill(s.name, s.desc || "");
+            });
+            panel.style.display = 'none';
+        };
+
+        actionsBar.appendChild(cancelBtn);
+        actionsBar.appendChild(confirmBtn);
+        list.appendChild(actionsBar);
     } catch (err) { list.innerHTML = '<p style="color:#ff4444;">Lỗi kết nối!</p>'; }
 }
 
@@ -128,7 +233,22 @@ async function triggerBinhTai(element, originalName) {
     currentSkillElement = element; currentSkillName = originalName;
     await initBinhTaiPool();
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
+    const titleElement = panel.querySelector('.choices-title') || panel.querySelector('h3');
+    if (titleElement) titleElement.innerText = `⚔️ ${originalName}: Chọn thời điểm`;
     moveChoicesPanelUnder(element);
+    panel.style.display = "block";
+    list.innerHTML = `
+        <div class="choice-item" style="text-align:center; border-color:#ff4444;" onclick="fetchBinhTaiPool('actionphase')">
+            <span style="color:#ff4444; font-weight:bold; font-size:14px;">⚔️ GIAI ĐOẠN HÀNH ĐỘNG</span>
+        </div>
+        <div class="choice-item" style="text-align:center; border-color:#34d399;" onclick="fetchBinhTaiPool('endphase')">
+            <span style="color:#34d399; font-weight:bold; font-size:14px;">🛡️ GIAI ĐOẠN KẾT THÚC</span>
+        </div>
+        <div class="choice-item" style="text-align:center; border-color:#38bdf8;" onclick="fetchBinhTaiPool('takedame')">
+            <span style="color:#38bdf8; font-weight:bold; font-size:14px;">🩸 SAU KHI NHẬN SÁT THƯƠNG</span>
+        </div>
+    `;
+    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
 }
 
 async function triggerThienThuCauses(element, originalName) {
@@ -136,6 +256,8 @@ async function triggerThienThuCauses(element, originalName) {
     const panel = document.getElementById('choicesPanel'); const list = document.getElementById('choicesList');
     const titleElement = panel.querySelector('.choices-title') || panel.querySelector('h3');
     moveChoicesPanelUnder(element);
+    panel.style.display = "block"; list.innerHTML = '<p class="status-msg">🔮 Thiên Thư đang bốc toán Nguyên Nhân...</p>';
+    setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
     try {
         const response = await fetch('/api/thienthu-causes'); const causes = await response.json();
         if (titleElement) titleElement.innerText = `📖 Thiên Thư: Chọn NGUYÊN NHÂN 📖`;
@@ -221,7 +343,7 @@ function selectBinhTaiSkill(name, desc, type, originalIndex) {
     selectSkill(name, desc); if (binhTaiPool && binhTaiPool[type]) binhTaiPool[type].splice(originalIndex, 1);
 }
 
-function selectSkill(name, desc) {
+function appendSelectedSkill(name, desc) {
     const selectedList = document.getElementById('selectedList');
     const emptyMsg = selectedList.querySelector('.empty-msg'); if (emptyMsg) emptyMsg.remove();
     const item = document.createElement('div'); item.className = 'selected-item';
@@ -230,7 +352,12 @@ function selectSkill(name, desc) {
         <span class="skill-name" style="color:var(--theme-color)">【${currentSkillName} ➔ ${name}】</span>${displayDesc}
         <button class="delete-btn" onclick="deleteSkill(this)">✖</button>
     `;
-    selectedList.appendChild(item); document.getElementById('choicesPanel').style.display = "none";
+    selectedList.appendChild(item);
+}
+
+function selectSkill(name, desc) {
+    appendSelectedSkill(name, desc);
+    document.getElementById('choicesPanel').style.display = "none";
 }
 
 function deleteSkill(btnElement) {
@@ -340,12 +467,8 @@ function renderGenerals(generals) {
     if (countDiv) {
         countDiv.innerText = `Đang hiển thị ${generals.length} / ${allGenerals.length} tướng`;
     }
-    const existingPanel = document.getElementById('choicesPanel');
-    if (existingPanel && resultDiv.contains(existingPanel)) {
-    existingPanel.style.display = 'none';
-    const host = document.querySelector('.container') || document.body;
-    host.appendChild(existingPanel);
-    }
+
+    rescueChoicesPanel();
     resultDiv.innerHTML = '';
     if (generals.length === 0) {
         resultDiv.innerHTML = '<div class="empty-msg" style="grid-column: 1 / -1; text-align: center; padding: 24px;">Không tìm thấy tướng nào phù hợp.</div>';
@@ -362,7 +485,7 @@ function renderGenerals(generals) {
             const skillBox = document.createElement('div');
             if (s.name === "Độn Thế") skillBox.setAttribute('onclick', `trigger3pick1(this, '${s.name}', '/api/random-three-skills')`);
             else if (s.name === "Bác Lãm") skillBox.setAttribute('onclick', `trigger3pick1(this, '${s.name}', '/api/random-baclam-skills')`);
-            else if (s.name === "Ngự Hành") skillBox.setAttribute('onclick', `trigger4pick1(this, '${s.name}', '/api/random-nguhanh-skills')`);
+            else if (s.name === "Ngự Hành") skillBox.setAttribute('onclick', `triggerNguHanh(this, '${s.name}', '/api/random-nguhanh-skills')`);
             else if (s.name === "Điểm Mặc") skillBox.setAttribute('onclick', `trigger4pick1(this, '${s.name}', '/api/random-diemmac-skills')`);
             else if (s.name === "Long Tụng") skillBox.setAttribute('onclick', `trigger1pick1(this, '${s.name}', '/api/random-longtung-skill')`);
             else if (s.name === "Bình Tài") skillBox.setAttribute('onclick', `triggerBinhTai(this, '${s.name}')`);
@@ -406,7 +529,7 @@ function renderGenerals(generals) {
                </div>`
             : '';
 
-        card.innerHTML = `${avatarHtml}<span class="kingdom">${gen.kingdom}</span><h2><a href="/tuong/${encodeURIComponent(gen.id)}" class="general-name-link">${gen.name}</a></h2><span class="title-tag">Danh hiệu: ${gen.title}</span>${manageBtnsHtml}`;
+        card.innerHTML = `${avatarHtml}<span class="kingdom">${gen.kingdom}</span><h2>${gen.name}</h2><span class="title-tag">Danh hiệu: ${gen.title}</span>${manageBtnsHtml}`;
         card.appendChild(wrapper); resultDiv.appendChild(card);
     });
 }
